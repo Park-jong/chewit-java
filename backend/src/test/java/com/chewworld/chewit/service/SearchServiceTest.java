@@ -31,7 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class SearchServiceImplTest {
+class SearchServiceTest {
 
     private static final Long USER_ID = 1L;
 
@@ -48,7 +48,7 @@ class SearchServiceImplTest {
     private CategoryService categoryService;
 
     @InjectMocks
-    private SearchServiceImpl searchService;
+    private SearchService searchService;
 
     @Test
     void search_검색어를_trim하고_소문자_패턴으로_리포지토리에_전달한다() {
@@ -172,11 +172,11 @@ class SearchServiceImplTest {
 
     @Test
     void toLikePattern_와일드카드와_escape_문자를_이스케이프한다() {
-        assertThat(SearchServiceImpl.toLikePattern("100%")).isEqualTo("%100!%%");
-        assertThat(SearchServiceImpl.toLikePattern("a_b")).isEqualTo("%a!_b%");
-        assertThat(SearchServiceImpl.toLikePattern("hi!")).isEqualTo("%hi!!%");
-        assertThat(SearchServiceImpl.toLikePattern("a\\b")).isEqualTo("%a\\b%");
-        assertThat(SearchServiceImpl.toLikePattern("AbC")).isEqualTo("%abc%");
+        assertThat(SearchService.toLikePattern("100%")).isEqualTo("%100!%%");
+        assertThat(SearchService.toLikePattern("a_b")).isEqualTo("%a!_b%");
+        assertThat(SearchService.toLikePattern("hi!")).isEqualTo("%hi!!%");
+        assertThat(SearchService.toLikePattern("a\\b")).isEqualTo("%a\\b%");
+        assertThat(SearchService.toLikePattern("AbC")).isEqualTo("%abc%");
     }
 
     private static ChecklistItem item(String content) {

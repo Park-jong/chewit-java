@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CategoryServiceImplTest {
+class CategoryServiceTest {
 
     private static final Long USER_ID = 1L;
 
@@ -52,7 +52,7 @@ class CategoryServiceImplTest {
     private ChecklistRepository checklistRepository;
 
     @InjectMocks
-    private CategoryServiceImpl categoryService;
+    private CategoryService categoryService;
 
     private Category category(Long id, String name, String color) {
         return Category.builder().id(id).name(name).color(color).build();

@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class EventServiceImplTest {
+class EventServiceTest {
 
     private static final Long USER_ID = 1L;
 
@@ -54,7 +54,7 @@ class EventServiceImplTest {
     private CategoryService categoryService;
 
     @InjectMocks
-    private EventServiceImpl eventService;
+    private EventService eventService;
 
     @Test
     void listByMonth_NONE_해당월에_속하면_한번_포함된다() {

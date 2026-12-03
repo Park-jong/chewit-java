@@ -31,7 +31,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StatsServiceImplTest {
+class StatsServiceTest {
 
     private static final Long USER_ID = 1L;
     private static final YearMonth MONTH = YearMonth.of(2026, 9);
@@ -52,7 +52,7 @@ class StatsServiceImplTest {
     private EventService eventService;
 
     @InjectMocks
-    private StatsServiceImpl statsService;
+    private StatsService statsService;
 
     @Test
     void monthly_Task_완료율을_계산한다() {
@@ -183,7 +183,7 @@ class StatsServiceImplTest {
 
     @Test
     void monthly_이벤트_건수는_EventService_listByMonth_결과_크기를_사용한다() {
-        // override(삭제/수정) 반영 자체는 EventServiceImplTest에서 검증한다.
+        // override(삭제/수정) 반영 자체는 EventServiceTest에서 검증한다.
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());

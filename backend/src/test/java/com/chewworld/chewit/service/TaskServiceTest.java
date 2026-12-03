@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class TaskServiceImplTest {
+class TaskServiceTest {
 
     private static final Long USER_ID = 1L;
 
@@ -49,7 +49,7 @@ class TaskServiceImplTest {
     private CategoryService categoryService;
 
     @InjectMocks
-    private TaskServiceImpl taskService;
+    private TaskService taskService;
 
     @Test
     void listByDate_해당_날짜의_할일을_반환한다() {

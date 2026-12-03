@@ -22,7 +22,7 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     @EntityGraph(attributePaths = "category")
     List<Task> findByUser_IdAndDateBetween(Long userId, LocalDate startDate, LocalDate endDate);
 
-    // pattern은 SearchServiceImpl.toLikePattern 결과(소문자, '!' escape)
+    // pattern은 SearchService.toLikePattern 결과(소문자, '!' escape)
     @EntityGraph(attributePaths = "category")
     @Query("""
             select t from Task t

@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AuthServiceImplTest {
+class AuthServiceTest {
 
     @Mock
     private UserRepository userRepository;
@@ -41,7 +41,7 @@ class AuthServiceImplTest {
     private JwtTokenProvider jwtTokenProvider;
 
     @InjectMocks
-    private AuthServiceImpl authService;
+    private AuthService authService;
 
     @Test
     void signup_비밀번호가_72바이트를_넘으면_400예외() {

@@ -38,7 +38,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class ExportServiceImplTest {
+class ExportServiceTest {
 
     private static final Long USER_ID = 1L;
     private static final Long OTHER_USER_ID = 2L;
@@ -59,7 +59,7 @@ class ExportServiceImplTest {
     private RoutineCompletionRepository routineCompletionRepository;
 
     @InjectMocks
-    private ExportServiceImpl exportService;
+    private ExportService exportService;
 
     private final Category work = Category.builder().id(5L).name("업무").color("#3B82F6").build();
 

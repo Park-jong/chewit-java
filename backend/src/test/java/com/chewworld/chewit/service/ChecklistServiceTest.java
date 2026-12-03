@@ -31,7 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class ChecklistServiceImplTest {
+class ChecklistServiceTest {
 
     private static final Long USER_ID = 1L;
     private static final Long CHECKLIST_ID = 1L;
@@ -46,7 +46,7 @@ class ChecklistServiceImplTest {
     private CategoryService categoryService;
 
     @InjectMocks
-    private ChecklistServiceImpl checklistService;
+    private ChecklistService checklistService;
 
     private Checklist checklistWithItems(ChecklistItem... items) {
         Checklist checklist = Checklist.builder().id(CHECKLIST_ID).title("체크리스트").items(new ArrayList<>(List.of(items))).build();

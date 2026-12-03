@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CalendarServiceImplTest {
+class CalendarServiceTest {
 
     private static final Long USER_ID = 1L;
 
@@ -44,7 +44,7 @@ class CalendarServiceImplTest {
     private EventService eventService;
 
     @InjectMocks
-    private CalendarServiceImpl calendarService;
+    private CalendarService calendarService;
 
     @Test
     void getMonth_날짜별로_할일_루틴_이벤트를_모은다() {
@@ -109,7 +109,7 @@ class CalendarServiceImplTest {
 
     @Test
     void getMonth_EventService가_반환한_회차를_날짜별로_그룹핑한다() {
-        // override(삭제/수정) 반영 자체는 EventServiceImplTest에서 검증한다.
+        // override(삭제/수정) 반영 자체는 EventServiceTest에서 검증한다.
         YearMonth month = YearMonth.of(2026, 3);
         LocalDate d2 = LocalDate.of(2026, 3, 2);
         LocalDate d9 = LocalDate.of(2026, 3, 9);

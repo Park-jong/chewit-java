@@ -58,7 +58,7 @@ notecircle/
 ├─ backend/                        # Spring Boot API (package: com.chewworld.chewit)
 │  └─ src/main/java/.../
 │     ├─ controller/               # REST 컨트롤러
-│     ├─ service/                  # 인터페이스 + Impl
+│     ├─ service/                  # 비즈니스 로직
 │     ├─ repository/               # Spring Data JPA
 │     ├─ entity/  dto/             # 엔티티 / 요청·응답 DTO
 │     ├─ security/  config/        # JWT 필터, SecurityConfig
@@ -163,7 +163,7 @@ npm test
 
 ## 설계 메모
 
-- **계층 구조**: Controller → Service(인터페이스 + Impl) → Repository. 엔티티는 DTO(record)로만 노출합니다.
+- **계층 구조**: Controller → Service → Repository. 엔티티는 DTO(record)로만 노출합니다.
 - **소유권 검증**: 모든 도메인 데이터는 User와 연관되며, `findByIdAndUser_Id` 패턴으로 다른 사용자의 데이터 접근 시 404를 반환합니다.
 - **Routine**: 루틴 정의(`Routine`)와 완료 기록(`RoutineCompletion`, 행이 존재하면 완료)을 분리했습니다.
 - **Event 반복**: occurrence를 DB에 저장하지 않고 조회 시점에 서비스 레이어에서 계산합니다. 월말 날짜는 해당 월의 말일로 보정합니다. 반복 이벤트를 `DELETE /api/events/{id}`로 삭제하면 시리즈 전체가 삭제되고, 특정 회차만 삭제/수정하려면 `.../occurrences/{date}`를 사용합니다. 회차 단위 변경은 `event_occurrence_overrides` 테이블에 저장되며(삭제=skipped, 수정=title 등 override), 시리즈의 날짜/반복 규칙이 바뀌면 해당 이벤트의 override는 초기화됩니다. 응답의 `overridden` 필드로 수정된 회차인지 구분합니다.

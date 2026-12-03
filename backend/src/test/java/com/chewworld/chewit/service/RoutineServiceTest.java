@@ -35,7 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class RoutineServiceImplTest {
+class RoutineServiceTest {
 
     private static final Long USER_ID = 1L;
 
@@ -49,7 +49,7 @@ class RoutineServiceImplTest {
     private UserRepository userRepository;
 
     @InjectMocks
-    private RoutineServiceImpl routineService;
+    private RoutineService routineService;
 
     @Test
     void listAll_모든_루틴을_done_false로_반환한다() {
