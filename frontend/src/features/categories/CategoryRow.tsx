@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { CategoryDot } from './CategoryDot'
 import { ColorSwatches } from './ColorSwatches'
-import { CategoryBadge } from './CategoryBadge'
 import { CATEGORY_NAME_MAX_LENGTH, type Category } from './types'
 
 interface CategoryRowProps {
@@ -36,7 +36,7 @@ export function CategoryRow({ category, onUpdate, onDelete, disabled }: Category
 
   if (isEditing) {
     return (
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-md border p-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 bg-accent/50 p-4">
         <Input
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -58,13 +58,13 @@ export function CategoryRow({ category, onUpdate, onDelete, disabled }: Category
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-md border p-3">
-      <div className="min-w-0 flex-1 text-sm">
-        <CategoryBadge category={category} />
-      </div>
+    <div className="flex items-center gap-3 py-2.5 pr-2 pl-4">
+      <CategoryDot category={category} decorative />
+      <span className="min-w-0 flex-1 truncate">{category.name}</span>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled}
         onClick={startEditing}
         aria-label="수정"
@@ -73,7 +73,8 @@ export function CategoryRow({ category, onUpdate, onDelete, disabled }: Category
       </Button>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled}
         onClick={() => onDelete(category)}
         aria-label="삭제"

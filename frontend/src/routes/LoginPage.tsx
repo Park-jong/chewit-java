@@ -1,4 +1,3 @@
-import { ThemeToggle } from '@/features/theme/ThemeToggle'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -8,14 +7,7 @@ import { loginSchema, type LoginFormValues } from '@/features/auth/schemas'
 import { getErrorMessage } from '@/lib/error'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { AuthLayout } from '@/components/AuthLayout'
 import {
   Form,
   FormControl,
@@ -46,18 +38,10 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center p-4">
-      <div className="fixed right-3 top-3">
-        <ThemeToggle />
-      </div>
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>chewit 로그인</CardTitle>
-          <CardDescription>이메일과 비밀번호를 입력해주세요.</CardDescription>
-        </CardHeader>
+    <AuthLayout title="로그인" description="이메일과 비밀번호를 입력해주세요.">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent className="grid gap-4">
+            <div className="grid gap-4">
               <FormField
                 control={form.control}
                 name="email"
@@ -85,21 +69,20 @@ export function LoginPage() {
                 )}
               />
               {formError && <p className="text-sm text-destructive">{formError}</p>}
-            </CardContent>
-            <CardFooter className="mt-4 flex flex-col gap-3">
+            </div>
+            <div className="mt-6 flex flex-col gap-3">
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? '로그인 중...' : '로그인'}
               </Button>
               <p className="text-sm text-muted-foreground">
                 계정이 없으신가요?{' '}
-                <Link to="/signup" className="text-primary underline underline-offset-4">
+                <Link to="/signup" className="font-medium text-primary underline underline-offset-4">
                   회원가입
                 </Link>
               </p>
-            </CardFooter>
+            </div>
           </form>
         </Form>
-      </Card>
-    </div>
+    </AuthLayout>
   )
 }

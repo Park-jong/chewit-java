@@ -144,4 +144,31 @@ describe('AuthContext', () => {
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
     expect(result.current.status).toBe('unauthenticated')
   })
+
+  it('logout 시 이전 사용자의 쿼리 캐시를 모두 비운다', async () => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'valid-token')
+    mockedAuthApi.fetchCurrentUser.mockResolvedValue(sampleUser)
+
+    const { result, queryClient } = renderUseAuth()
+    await waitFor(() => expect(result.current.status).toBe('authenticated'))
+    queryClient.setQueryData(['tasks', '2026-12-03'], [{ id: 1 }])
+
+    act(() => {
+      result.current.logout()
+    })
+
+    expect(queryClient.getQueryData(['tasks', '2026-12-03'])).toBeUndefined()
+    expect(result.current.status).toBe('unauthenticated')
+  })
+
+  it('토큰이 거부되면 쿼리 캐시를 모두 비운다', async () => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'expired-token')
+    mockedAuthApi.fetchCurrentUser.mockRejectedValue(httpError(401))
+
+    const { result, queryClient } = renderUseAuth()
+    queryClient.setQueryData(['tasks', '2026-12-03'], [{ id: 1 }])
+
+    await waitFor(() => expect(result.current.status).toBe('unauthenticated'))
+    expect(queryClient.getQueryData(['tasks', '2026-12-03'])).toBeUndefined()
+  })
 })

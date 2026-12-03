@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ReminderControl } from '@/features/reminders/ReminderControl'
-import { ThemeToggle } from '@/features/theme/ThemeToggle'
 
 interface NavItem {
   to: string
@@ -31,34 +29,28 @@ export function NavBar() {
   }, [pathname])
 
   return (
-    <nav className="flex items-end gap-2 border-b border-border">
-      {/* 탭 목록만 가로 스크롤한다. 활성 탭의 -mb-px가 잘리지 않도록 -mb-px pb-px로 테두리 줄까지 영역을 늘린다. */}
-      <div ref={tabListRef} className="-mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto pb-px">
+    <nav aria-label="주요 화면" className="border-b border-border">
+      {/* 좁은 폭에서는 탭 목록만 가로로 스크롤한다. 현재 탭은 형광펜으로 표시한다. */}
+      <div ref={tabListRef} className="-mx-2.5 flex overflow-x-auto [scrollbar-width:none]">
         {NAV_ITEMS.map((item) => {
           const isActive = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to)
+          // 형광펜이 글자 높이에만 그어지도록 바깥 여백은 padding이 아니라 margin으로 둔다.
+          const base = 'mx-2.5 mt-1.5 mb-2.5 shrink-0 rounded-sm text-[0.9375rem] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
 
           return isActive ? (
-            <span
-              key={item.to}
-              aria-current="page"
-              className="-mb-px shrink-0 rounded-t-md border border-b-background bg-background px-3 py-2 text-sm font-medium text-foreground"
-            >
+            <span key={item.to} aria-current="page" className={`${base} marker font-semibold text-foreground`}>
               {item.label}
             </span>
           ) : (
             <Link
               key={item.to}
               to={item.to}
-              className="shrink-0 rounded-t-md border border-transparent bg-muted px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className={`${base} text-muted-foreground transition-colors hover:text-foreground`}
             >
               {item.label}
             </Link>
           )
         })}
-      </div>
-      <div className="flex shrink-0 items-center pb-1">
-        <ReminderControl />
-        <ThemeToggle />
       </div>
     </nav>
   )

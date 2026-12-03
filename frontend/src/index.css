@@ -4,45 +4,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * 잉크와 형광펜: 서늘한 종이 바탕에 청흑색 잉크로 쓰고, "지금"을 가리킬 때만 형광펜을 긋는다.
+ * 값을 바꾸면 src/features/categories/color.ts의 기준 배경색과 index.html의 theme-color도 함께 갱신한다.
+ */
 :root {
   color-scheme: light dark;
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --background: #f4f6f8;
+  --foreground: #19223a;
+  --card: #ffffff;
+  --card-foreground: #19223a;
+  --popover: #ffffff;
+  --popover-foreground: #19223a;
+  --primary: #23396b;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf2;
+  --secondary-foreground: #19223a;
+  --muted: #e8ecf2;
+  --muted-foreground: #5d6779;
+  --accent: #eaeef4;
+  --accent-foreground: #19223a;
+  --destructive: #c23b2a;
+  --border: #dce1e8;
+  --input: #cbd2dc;
+  --ring: #23396b;
+  --highlight: #fbe870;
+  --highlight-foreground: #19223a;
+  --highlight-mark: #fbe870;
+  --marker-top: 0.58em;
+  --chart-1: #23396b;
+  --chart-2: #b4bdcb;
+  --chart-3: #5d6779;
+  --chart-4: #8a95a8;
+  --chart-5: #dce1e8;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #19223a;
+  --sidebar-primary: #23396b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaeef4;
+  --sidebar-accent-foreground: #19223a;
+  --sidebar-border: #dce1e8;
+  --sidebar-ring: #23396b;
+  --font-sans-stack: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans-stack);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 @theme inline {
@@ -71,6 +85,9 @@ body {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --font-sans: var(--font-sans-stack);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -87,37 +104,42 @@ body {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #11151c;
+  --foreground: #e4e8ef;
+  --card: #181d27;
+  --card-foreground: #e4e8ef;
+  --popover: #1d2330;
+  --popover-foreground: #e4e8ef;
+  --primary: #a9c1f5;
+  --primary-foreground: #11151c;
+  --secondary: #232a37;
+  --secondary-foreground: #e4e8ef;
+  --muted: #232a37;
+  --muted-foreground: #98a2b3;
+  --accent: #252d3b;
+  --accent-foreground: #e4e8ef;
+  --destructive: #f07a68;
+  --border: #283040;
+  --input: #343d4f;
+  --ring: #a9c1f5;
+  --highlight: #e8d44d;
+  --highlight-foreground: #11151c;
+  /* 어두운 바탕에서는 반투명 노랑이 탁해 보여, 글자 아래에 얇고 선명한 띠로 긋는다. */
+  --highlight-mark: #d9c443;
+  --marker-top: 0.22em;
+  --chart-1: #a9c1f5;
+  --chart-2: #3a4458;
+  --chart-3: #98a2b3;
+  --chart-4: #6b7689;
+  --chart-5: #283040;
+  --sidebar: #181d27;
+  --sidebar-foreground: #e4e8ef;
+  --sidebar-primary: #a9c1f5;
+  --sidebar-primary-foreground: #11151c;
+  --sidebar-accent: #252d3b;
+  --sidebar-accent-foreground: #e4e8ef;
+  --sidebar-border: #283040;
+  --sidebar-ring: #a9c1f5;
 }
 
 @layer base {
@@ -126,5 +148,41 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* 형광펜 밑줄. 글자 아래쪽 절반에만 색을 깔아 손으로 그은 표시처럼 보이게 한다. 줄이 바뀌어도 줄마다 그어진다. */
+  .marker {
+    background-image: linear-gradient(
+      to top,
+      transparent 0.04em,
+      var(--highlight-mark) 0.04em,
+      var(--highlight-mark) var(--marker-top),
+      transparent var(--marker-top)
+    );
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* 한 묶음 목록. 항목마다 카드를 따로 두지 않고 흰 면 하나를 구분선으로 나눈다. */
+  .list-group {
+    @apply flex flex-col divide-y divide-border overflow-hidden rounded-lg border bg-card text-card-foreground;
+  }
+
+  /* 비어 있거나 불러오는 중일 때의 안내 문구 */
+  .status-note {
+    @apply rounded-lg border border-dashed px-4 py-5 text-center text-sm text-muted-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

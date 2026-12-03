@@ -57,16 +57,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (hasToken && isTokenRejected) {
+      // 거부된 세션의 캐시가 다음 로그인에 남지 않도록 비운다.
+      queryClient.clear()
       localStorage.removeItem(TOKEN_STORAGE_KEY)
       setHasToken(false)
     }
-  }, [hasToken, isTokenRejected])
+  }, [hasToken, isTokenRejected, queryClient])
 
   function logout() {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
     setHasToken(false)
-    queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null)
-    queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY })
+    // 이전 사용자의 캐시(할 일 등)가 다음 로그인에 노출되지 않도록 전부 비운다.
+    queryClient.clear()
   }
 
   const status: AuthContextValue['status'] = !hasToken

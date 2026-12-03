@@ -20,7 +20,7 @@ function formatDays(routine: Routine): string {
 
 export function RoutineItem({ routine, onToggle, onDelete, disabled }: RoutineItemProps) {
   return (
-    <div className="flex items-center gap-3 rounded-md border p-3">
+    <div className="flex items-center gap-3 py-3 pr-2 pl-4">
       <Checkbox
         checked={routine.done}
         disabled={disabled}
@@ -28,12 +28,12 @@ export function RoutineItem({ routine, onToggle, onDelete, disabled }: RoutineIt
       />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <p className={cn('truncate', routine.done && 'text-muted-foreground line-through')}>
+          <p className={cn('truncate', routine.done && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
             {routine.title}
           </p>
-          <Badge variant="secondary">{Math.round(routine.completionRate * 100)}%</Badge>
+          <Badge variant="secondary" className="font-normal tabular-nums" title="완료율">{Math.round(routine.completionRate * 100)}%</Badge>
           {routine.currentStreak >= 2 && (
-            <Badge variant="outline" aria-label={`${routine.currentStreak}일 연속 달성`}>
+            <Badge variant="outline" className="font-normal" aria-label={`${routine.currentStreak}일 연속 달성`}>
               {routine.currentStreak}일 연속
             </Badge>
           )}
@@ -45,7 +45,8 @@ export function RoutineItem({ routine, onToggle, onDelete, disabled }: RoutineIt
       </div>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled}
         onClick={() => onDelete(routine.id)}
         aria-label="삭제"

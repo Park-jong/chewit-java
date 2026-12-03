@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,6 +24,7 @@ export function AddChecklistItemForm({ onAdd, disabled }: AddChecklistItemFormPr
     <form onSubmit={handleSubmit} className="flex gap-2">
       <Input
         value={content}
+        maxLength={TEXT_MAX_LENGTH}
         onChange={(event) => setContent(event.target.value)}
         placeholder="항목을 입력하세요"
         disabled={disabled}

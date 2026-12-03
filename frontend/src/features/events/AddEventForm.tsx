@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { nativeSelectClass } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
 import { CategorySelect } from '@/features/categories/CategorySelect'
 import type { Category } from '@/features/categories/types'
@@ -32,6 +34,7 @@ export function AddEventForm({ onAdd, defaultDate, categories, disabled }: AddEv
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
       <Input
         value={title}
+        maxLength={TEXT_MAX_LENGTH}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="이벤트를 입력하세요"
         disabled={disabled}
@@ -48,7 +51,7 @@ export function AddEventForm({ onAdd, defaultDate, categories, disabled }: AddEv
           value={recurrence}
           onChange={(event) => setRecurrence(event.target.value as RecurrenceType)}
           disabled={disabled}
-          className="rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+          className={nativeSelectClass}
         >
           {RECURRENCE_ORDER.map((option) => (
             <option key={option} value={option}>

@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
-import { NavBar } from '@/components/NavBar'
-import { useAuth } from '@/features/auth/AuthContext'
+import { AppShell } from '@/components/AppShell'
+import { PageTitle, StatusNote } from '@/components/page'
 import {
   useCategoriesQuery,
   useCreateCategoryMutation,
@@ -11,11 +11,8 @@ import { AddCategoryForm } from '@/features/categories/AddCategoryForm'
 import { CategoryRow } from '@/features/categories/CategoryRow'
 import type { Category } from '@/features/categories/types'
 import { getErrorMessage } from '@/lib/error'
-import { Button } from '@/components/ui/button'
 
 export function CategoriesPage() {
-  const { user, logout } = useAuth()
-
   const categoriesQuery = useCategoriesQuery()
   const createCategory = useCreateCategoryMutation()
   const updateCategory = useUpdateCategoryMutation()
@@ -47,43 +44,27 @@ export function CategoriesPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">chewit</h1>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">{user?.displayName}님</span>
-          <Button variant="outline" onClick={logout}>
-            로그아웃
-          </Button>
-        </div>
-      </div>
-
-      <NavBar />
-
-      <h2 className="text-lg font-medium">카테고리</h2>
+    <AppShell>
+      <PageTitle description="할일·이벤트·체크리스트에 붙여 색으로 구분합니다.">카테고리</PageTitle>
 
       <AddCategoryForm onAdd={handleAdd} disabled={createCategory.isPending} />
 
-      <div className="flex flex-col gap-2">
-        {categoriesQuery.isPending && (
-          <p className="text-center text-sm text-muted-foreground">불러오는 중...</p>
-        )}
-        {categoriesQuery.isError && (
-          <p className="text-center text-sm text-destructive">카테고리를 불러오지 못했습니다.</p>
-        )}
-        {categoriesQuery.data?.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">카테고리가 없습니다.</p>
-        )}
-        {categoriesQuery.data?.map((category) => (
-          <CategoryRow
-            key={category.id}
-            category={category}
-            onUpdate={handleUpdate}
-            onDelete={handleDelete}
-            disabled={isMutating}
-          />
-        ))}
-      </div>
-    </div>
+      {categoriesQuery.isPending && <StatusNote>불러오는 중...</StatusNote>}
+      {categoriesQuery.isError && <StatusNote tone="error">카테고리를 불러오지 못했습니다.</StatusNote>}
+      {categoriesQuery.data?.length === 0 && <StatusNote>카테고리가 없습니다.</StatusNote>}
+      {categoriesQuery.data && categoriesQuery.data.length > 0 && (
+        <div className="list-group">
+          {categoriesQuery.data.map((category) => (
+            <CategoryRow
+              key={category.id}
+              category={category}
+              onUpdate={handleUpdate}
+              onDelete={handleDelete}
+              disabled={isMutating}
+            />
+          ))}
+        </div>
+      )}
+    </AppShell>
   )
 }

@@ -1,3 +1,4 @@
+import { nativeSelectClass } from '@/components/ui/native-select'
 import { PRIORITY_LABELS, type TaskPriority } from './types'
 
 interface PrioritySelectProps {
@@ -19,7 +20,7 @@ export function PrioritySelect({ value, onChange, disabled, label = '우선순�
         onChange(event.target.value === NO_PRIORITY_VALUE ? null : (event.target.value as TaskPriority))
       }
       disabled={disabled}
-      className="rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+      className={nativeSelectClass}
     >
       <option value={NO_PRIORITY_VALUE}>우선순위 없음</option>
       {PRIORITIES.map((priority) => (

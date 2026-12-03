@@ -1,5 +1,7 @@
 import { Bell, BellOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { nativeSelectClass } from '@/components/ui/native-select'
+import { cn } from '@/lib/utils'
 import { LEAD_LABELS, LEAD_MINUTES_OPTIONS, isLeadMinutes } from './reminder'
 import { useReminder } from './ReminderProvider'
 
@@ -14,7 +16,7 @@ export function ReminderControl() {
         type="button"
         variant="ghost"
         size="sm"
-        className="shrink-0 gap-1.5 text-xs text-muted-foreground"
+        className={cn('shrink-0 gap-1.5 text-xs text-muted-foreground', enabled && 'text-foreground')}
         aria-label={enabled ? '알림 끄기' : '알림 켜기'}
         aria-pressed={enabled}
         title={enabled ? '시작 시간 알림이 켜져 있습니다' : '시작 시간 알림을 켭니다'}
@@ -31,7 +33,7 @@ export function ReminderControl() {
             const value = Number(event.target.value)
             if (isLeadMinutes(value)) setLeadMinutes(value)
           }}
-          className="h-7 shrink-0 rounded-md border border-input bg-background px-1 text-xs text-foreground"
+          className={cn(nativeSelectClass, 'h-7 shrink-0 px-1.5 text-xs')}
         >
           {LEAD_MINUTES_OPTIONS.map((option) => (
             <option key={option} value={option}>

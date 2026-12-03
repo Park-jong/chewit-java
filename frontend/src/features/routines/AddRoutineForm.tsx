@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,8 +35,9 @@ export function AddRoutineForm({ onAdd, disabled }: AddRoutineFormProps) {
       <div className="flex gap-2">
         <Input
           value={title}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="루틴을 입력하세요"
+          placeholder="루틴 이름 (요일을 골라 추가)"
           disabled={disabled}
         />
         <Button
@@ -53,12 +55,13 @@ export function AddRoutineForm({ onAdd, disabled }: AddRoutineFormProps) {
             key={day}
             type="button"
             disabled={disabled}
+            aria-pressed={selectedDays.includes(day)}
             onClick={() => toggleDay(day)}
             className={cn(
-              'flex size-8 items-center justify-center rounded-full border text-sm transition-colors',
+              'flex size-8 items-center justify-center rounded-full border text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
               selectedDays.includes(day)
                 ? 'border-primary bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-accent',
+                : 'border-border bg-card text-muted-foreground hover:text-foreground',
             )}
           >
             {DAY_LABELS[day]}

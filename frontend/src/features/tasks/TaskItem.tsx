@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import { CalendarArrowUp, Pencil, Trash2 } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
@@ -67,15 +68,17 @@ export function TaskItem({
 
   if (editing) {
     return (
-      <div className="flex flex-col gap-2 rounded-md border p-3">
+      <div className="flex flex-col gap-2 bg-accent/50 p-4">
         <Input
           value={title}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="제목"
           aria-label="할일 제목"
         />
         <Input
           value={memo}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(e) => setMemo(e.target.value)}
           placeholder="메모"
           aria-label="할일 메모"
@@ -113,47 +116,61 @@ export function TaskItem({
   const displayTime = normalizeTime(task.startTime)
 
   return (
-    <div className="flex items-center gap-3 rounded-md border p-3">
+    <div className="flex items-center gap-3 py-3 pr-2 pl-4">
       <Checkbox
         checked={task.done}
         disabled={disabled}
         onCheckedChange={() => onToggle(task.id)}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex items-baseline gap-2">
           {displayTime && (
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{displayTime}</span>
           )}
-          <p className={cn('truncate', task.done && 'text-muted-foreground line-through')}>
+          <p className={cn('line-clamp-2 min-w-0 break-words', task.done && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
             {task.title}
           </p>
           {task.priority && (
-            <Badge variant={task.priority === 'HIGH' ? 'destructive' : 'outline'}>
+            <Badge
+              variant="outline"
+              className={cn(
+                'font-normal',
+                task.priority === 'HIGH' ? 'border-destructive/40 text-destructive' : 'text-muted-foreground',
+              )}
+            >
               {PRIORITY_LABELS[task.priority]}
             </Badge>
           )}
         </div>
-        {task.memo && (
-          <p className="truncate text-sm text-muted-foreground">{task.memo}</p>
+        {(task.memo || task.category) && (
+          <div className="mt-0.5 flex min-w-0 items-center gap-3">
+            {task.category && (
+              <span className="shrink-0">
+                <CategoryBadge category={task.category} />
+              </span>
+            )}
+            {task.memo && <p className="min-w-0 truncate text-sm text-muted-foreground">{task.memo}</p>}
+          </div>
         )}
-        <CategoryBadge category={task.category} />
       </div>
       {!task.done && (
         <Button
           variant="ghost"
           size="sm"
+          className="text-muted-foreground"
           disabled={disabled}
           onClick={() => onMoveToTomorrow(task)}
           aria-label="내일로 이월"
         >
           <CalendarArrowUp className="size-4" />
-          내일로
+          <span className="hidden sm:inline">내일로</span>
         </Button>
       )}
       {onUpdate && (
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
+          className="text-muted-foreground"
           disabled={disabled}
           onClick={startEditing}
           aria-label="수정"
@@ -163,7 +180,8 @@ export function TaskItem({
       )}
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled}
         onClick={() => onDelete(task.id)}
         aria-label="삭제"

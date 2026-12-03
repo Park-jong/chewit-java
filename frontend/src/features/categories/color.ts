@@ -1,12 +1,11 @@
-// index.css의 --background 값을 sRGB hex로 옮긴 기준 배경색. 값이 바뀌면 함께 갱신한다.
-// 라이트: oklch(1 0 0) = #ffffff, 다크: oklch(0.145 0 0) = #0a0a0a
+// 점이 주로 놓이는 면(index.css의 --card)을 기준 배경색으로 쓴다. 값이 바뀌면 함께 갱신한다.
+// 페이지 바탕(--background)은 카드와 밝기가 거의 같아 판정 결과가 달라지지 않는다.
 export const LIGHT_BACKGROUND = '#ffffff'
-export const DARK_BACKGROUND = '#0a0a0a'
+export const DARK_BACKGROUND = '#181d27'
 
 // index.css의 --primary 값을 sRGB hex로 옮긴 색. 선택된 필터 칩처럼 bg-primary 위에 점이 놓일 때의 기준 배경이다.
-// 라이트: oklch(0.205 0 0) = #171717, 다크: oklch(0.922 0 0) = #e5e5e5
-export const LIGHT_PRIMARY = '#171717'
-export const DARK_PRIMARY = '#e5e5e5'
+export const LIGHT_PRIMARY = '#23396b'
+export const DARK_PRIMARY = '#a9c1f5'
 
 // 점이 놓인 배경. page는 페이지 배경, primary는 bg-primary(선택된 칩 등).
 export type DotBackground = 'page' | 'primary'

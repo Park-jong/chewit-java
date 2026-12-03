@@ -77,9 +77,9 @@ export function ChecklistItemRow({
       onDragEnd={handleDragEnd}
       onMouseUp={handleMouseUp}
       className={cn(
-        'flex items-center gap-2 rounded-md border p-3 transition-colors',
+        'flex items-center gap-2.5 py-2 pr-2 pl-2 transition-colors',
         isDragging && 'opacity-50',
-        isDragOver && 'border-primary',
+        isDragOver && 'bg-accent shadow-[inset_0_2px_0_var(--color-primary)]',
       )}
     >
       <button
@@ -89,7 +89,7 @@ export function ChecklistItemRow({
         onMouseDown={() => {
           allowDragRef.current = true
         }}
-        className="cursor-grab touch-none text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        className="cursor-grab touch-none rounded-sm text-muted-foreground/70 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
         aria-label="순서 변경 핸들"
       >
         <GripVertical className="size-4" />
@@ -99,12 +99,13 @@ export function ChecklistItemRow({
         disabled={disabled}
         onCheckedChange={() => onToggle(item.id)}
       />
-      <p className={cn('min-w-0 flex-1 truncate', item.checked && 'text-muted-foreground line-through')}>
+      <p className={cn('min-w-0 flex-1 truncate', item.checked && 'text-muted-foreground line-through decoration-muted-foreground/60')}>
         {item.content}
       </p>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled || isFirst}
         onClick={() => onMoveUp(item.id)}
         aria-label="위로 이동"
@@ -113,7 +114,8 @@ export function ChecklistItemRow({
       </Button>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled || isLast}
         onClick={() => onMoveDown(item.id)}
         aria-label="아래로 이동"
@@ -122,7 +124,8 @@ export function ChecklistItemRow({
       </Button>
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
+        className="text-muted-foreground"
         disabled={disabled}
         onClick={() => onDelete(item.id)}
         aria-label="삭제"

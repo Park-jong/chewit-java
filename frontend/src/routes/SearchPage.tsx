@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { NavBar } from '@/components/NavBar'
-import { useAuth } from '@/features/auth/AuthContext'
+import { Search } from 'lucide-react'
+import { AppShell } from '@/components/AppShell'
+import { PageTitle, StatusNote } from '@/components/page'
 import { useCategoriesQuery } from '@/features/categories/hooks'
 import { CategoryBadge } from '@/features/categories/CategoryBadge'
 import { CategorySelect } from '@/features/categories/CategorySelect'
@@ -10,15 +11,15 @@ import { Highlight } from '@/features/search/Highlight'
 import { useDebouncedValue, useSearchQuery } from '@/features/search/hooks'
 import { SEARCH_QUERY_MAX_LENGTH } from '@/features/search/types'
 import { formatDisplayDate } from '@/lib/date'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 const SEARCH_DEBOUNCE_MS = 300
 
-const ITEM_LINK_CLASS = 'flex flex-col gap-1 rounded-md border p-3 transition-colors hover:bg-muted'
+const ITEM_LINK_CLASS =
+  'flex flex-col gap-1 px-4 py-3 transition-colors outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset'
+const GROUP_TITLE_CLASS = 'flex items-baseline gap-2 text-base font-semibold'
 
 export function SearchPage() {
-  const { user, logout } = useAuth()
   const [input, setInput] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<number | null>(null)
 
@@ -38,56 +39,48 @@ export function SearchPage() {
     result.checklists.length === 0
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">chewit</h1>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">{user?.displayName}님</span>
-          <Button variant="outline" onClick={logout}>
-            로그아웃
-          </Button>
-        </div>
-      </div>
+    <AppShell>
+      <PageTitle>검색</PageTitle>
 
-      <NavBar />
-
-      <h2 className="text-lg font-medium">검색</h2>
-
-      <div className="flex gap-2">
-        <input
+      <div className="flex flex-wrap gap-2">
+        <div className="relative min-w-0 flex-1 basis-56">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
           type="search"
           aria-label="검색어"
           placeholder="할일, 이벤트, 체크리스트 검색"
           value={input}
           maxLength={SEARCH_QUERY_MAX_LENGTH}
           onChange={(event) => setInput(event.target.value)}
-          className="min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-        />
+          className="h-10 w-full rounded-md border border-input bg-card pr-3 pl-9 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          />
+        </div>
         <CategorySelect
           categories={categories}
           value={activeFilter}
           onChange={setCategoryFilter}
           emptyLabel="전체 카테고리"
+          className="h-10"
         />
       </div>
 
-      {q.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground">검색어를 입력해 주세요.</p>
-      )}
-      {q.length > 0 && searchQuery.isPending && (
-        <p className="text-center text-sm text-muted-foreground">검색 중...</p>
-      )}
-      {searchQuery.isError && (
-        <p className="text-center text-sm text-destructive">검색에 실패했습니다.</p>
-      )}
-      {isEmpty && <p className="text-center text-sm text-muted-foreground">검색 결과가 없습니다.</p>}
+      {q.length === 0 && <StatusNote>검색어를 입력해 주세요.</StatusNote>}
+      {q.length > 0 && searchQuery.isPending && <StatusNote>검색 중...</StatusNote>}
+      {searchQuery.isError && <StatusNote tone="error">검색에 실패했습니다.</StatusNote>}
+      {isEmpty && <StatusNote>검색 결과가 없습니다.</StatusNote>}
 
       {result && result.tasks.length > 0 && (
-        <section className="flex flex-col gap-2" aria-label="할일 결과">
-          <h3 className="text-sm font-medium text-muted-foreground">할일 ({result.tasks.length})</h3>
+        <section className="flex flex-col gap-3" aria-label="할일 결과">
+          <h2 className={GROUP_TITLE_CLASS}>
+            할일 <span className="text-sm font-normal text-muted-foreground tabular-nums">{result.tasks.length}</span>
+          </h2>
+          <div className="list-group">
           {result.tasks.map((task) => (
             <Link key={task.id} to={`/?date=${task.date}`} className={ITEM_LINK_CLASS}>
-              <span className={cn('text-sm', task.done && 'text-muted-foreground line-through')}>
+              <span className={cn(task.done && 'text-muted-foreground line-through')}>
                 <Highlight text={task.title} query={q} />
               </span>
               {task.memo && (
@@ -101,15 +94,19 @@ export function SearchPage() {
               </span>
             </Link>
           ))}
+          </div>
         </section>
       )}
 
       {result && result.events.length > 0 && (
-        <section className="flex flex-col gap-2" aria-label="이벤트 결과">
-          <h3 className="text-sm font-medium text-muted-foreground">이벤트 ({result.events.length})</h3>
+        <section className="flex flex-col gap-3" aria-label="이벤트 결과">
+          <h2 className={GROUP_TITLE_CLASS}>
+            이벤트 <span className="text-sm font-normal text-muted-foreground tabular-nums">{result.events.length}</span>
+          </h2>
+          <div className="list-group">
           {result.events.map((event) => (
             <Link key={event.id} to={`/events?month=${event.date.slice(0, 7)}`} className={ITEM_LINK_CLASS}>
-              <span className="text-sm">
+              <span>
                 <Highlight text={event.title} query={q} />
               </span>
               {event.memo && (
@@ -123,17 +120,20 @@ export function SearchPage() {
               </span>
             </Link>
           ))}
+          </div>
         </section>
       )}
 
       {result && result.checklists.length > 0 && (
-        <section className="flex flex-col gap-2" aria-label="체크리스트 결과">
-          <h3 className="text-sm font-medium text-muted-foreground">
-            체크리스트 ({result.checklists.length})
-          </h3>
+        <section className="flex flex-col gap-3" aria-label="체크리스트 결과">
+          <h2 className={GROUP_TITLE_CLASS}>
+            체크리스트{' '}
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{result.checklists.length}</span>
+          </h2>
+          <div className="list-group">
           {result.checklists.map((checklist) => (
             <Link key={checklist.id} to={`/checklists?open=${checklist.id}`} className={ITEM_LINK_CLASS}>
-              <span className="text-sm">
+              <span>
                 <Highlight text={checklist.title} query={q} />
               </span>
               {checklist.matchedItems.map((content, index) => (
@@ -144,8 +144,9 @@ export function SearchPage() {
               <CategoryBadge category={checklist.category} />
             </Link>
           ))}
+          </div>
         </section>
       )}
-    </div>
+    </AppShell>
   )
 }

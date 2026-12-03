@@ -27,6 +27,16 @@ export function formatDisplayDate(iso: string): string {
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]})`
 }
 
+// 큰 제목용: "10월 15일 목요일"
+export function formatTitleDate(iso: string): string {
+  const date = parseISODate(iso)
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEKDAYS[date.getDay()]}요일`
+}
+
+export function formatYear(iso: string): string {
+  return `${iso.slice(0, 4)}년`
+}
+
 export function formatMonthDay(iso: string): string {
   const date = parseISODate(iso)
   return `${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]})`

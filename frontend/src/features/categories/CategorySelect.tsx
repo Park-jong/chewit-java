@@ -1,3 +1,5 @@
+import { nativeSelectClass } from '@/components/ui/native-select'
+import { cn } from '@/lib/utils'
 import type { Category } from './types'
 
 interface CategorySelectProps {
@@ -24,9 +26,7 @@ export function CategorySelect({ categories, value, onChange, disabled, classNam
         onChange(event.target.value === NO_CATEGORY_VALUE ? null : Number(event.target.value))
       }
       disabled={disabled}
-      className={
-        className ?? 'rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs'
-      }
+      className={cn(nativeSelectClass, className)}
     >
       <option value={NO_CATEGORY_VALUE}>{emptyLabel}</option>
       {categories.map((category) => (

@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { nativeSelectClass } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
 import { CategoryBadge } from '@/features/categories/CategoryBadge'
 import { CategorySelect } from '@/features/categories/CategorySelect'
 import type { Category } from '@/features/categories/types'
 import { formatMonthDay } from '@/lib/date'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import {
   RECURRENCE_LABELS,
   RECURRENCE_ORDER,
@@ -66,7 +68,8 @@ export function EventItem({
     const trimmedMemo = memo.trim()
     onUpdateOccurrence(event.id, event.occurrenceDate, {
       title: trimmed,
-      memo: trimmedMemo ? trimmedMemo : undefined,
+      // 비우면 ""를 보내 회차 메모를 해제한다(undefined는 JSON에서 빠져 시리즈 메모로 되돌아감).
+      memo: trimmedMemo,
     })
     setEditing(false)
   }
@@ -100,18 +103,20 @@ export function EventItem({
     const resetsOverrides =
       isRecurring && (seriesDate !== event.date || seriesRecurrence !== event.recurrence)
     return (
-      <div className="flex flex-col gap-2 rounded-md border p-3">
+      <div className="flex flex-col gap-2 bg-accent/50 p-4">
         <p className="text-xs text-muted-foreground">
           {isRecurring ? '시리즈 전체 수정' : '이벤트 수정'}
         </p>
         <Input
           value={seriesTitle}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(e) => setSeriesTitle(e.target.value)}
           placeholder="제목"
           aria-label="시리즈 제목"
         />
         <Input
           value={seriesMemo}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(e) => setSeriesMemo(e.target.value)}
           placeholder="메모"
           aria-label="시리즈 메모"
@@ -128,7 +133,7 @@ export function EventItem({
             aria-label="반복"
             value={seriesRecurrence}
             onChange={(e) => setSeriesRecurrence(e.target.value as RecurrenceType)}
-            className="rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+            className={nativeSelectClass}
           >
             {RECURRENCE_ORDER.map((option) => (
               <option key={option} value={option}>
@@ -165,18 +170,20 @@ export function EventItem({
 
   if (editing) {
     return (
-      <div className="flex flex-col gap-2 rounded-md border p-3">
+      <div className="flex flex-col gap-2 bg-accent/50 p-4">
         <p className="text-xs text-muted-foreground">
           이 일정만 수정 ({formatMonthDay(event.occurrenceDate)})
         </p>
         <Input
           value={title}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="제목"
           aria-label="이 일정 제목"
         />
         <Input
           value={memo}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(e) => setMemo(e.target.value)}
           placeholder="메모"
           aria-label="이 일정 메모"
@@ -194,12 +201,12 @@ export function EventItem({
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-md border p-3">
+    <div className="flex items-center gap-3 py-3 pr-2 pl-4">
       <div className="min-w-0 flex-1">
         <p className="truncate">
           {event.title}
           {event.overridden && (
-            <Badge variant="secondary" className="ml-2">
+            <Badge variant="secondary" className="ml-2 font-normal">
               수정됨
             </Badge>
           )}
@@ -244,7 +251,8 @@ export function EventItem({
           {isRecurring && onUpdateOccurrence && (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
+              className="text-muted-foreground"
               disabled={disabled}
               onClick={() => {
                 setTitle(event.title)
@@ -259,7 +267,8 @@ export function EventItem({
           {onUpdateSeries && (
             <Button
               variant="ghost"
-              size={isRecurring ? 'sm' : 'icon'}
+              size={isRecurring ? 'sm' : 'icon-sm'}
+              className="text-muted-foreground"
               disabled={disabled}
               onClick={startEditingSeries}
               aria-label={isRecurring ? '시리즈 수정' : '수정'}
@@ -269,7 +278,8 @@ export function EventItem({
           )}
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
+            className="text-muted-foreground"
             disabled={disabled}
             onClick={handleDeleteClick}
             aria-label="삭제"

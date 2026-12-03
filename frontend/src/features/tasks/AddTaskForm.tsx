@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,6 +42,7 @@ export function AddTaskForm({ onAdd, categories, disabled }: AddTaskFormProps) {
       <div className="flex gap-2">
         <Input
           value={title}
+          maxLength={TEXT_MAX_LENGTH}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="할 일을 입력하세요"
           disabled={disabled}

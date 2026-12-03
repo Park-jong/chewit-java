@@ -74,7 +74,7 @@ describe('EventItem', () => {
     fireEvent.change(screen.getByLabelText('이 일정 제목'), { target: { value: '특별회의' } })
     fireEvent.click(screen.getByRole('button', { name: '이 일정만 저장' }))
 
-    expect(onUpdateOccurrence).toHaveBeenCalledWith(7, '2026-03-09', { title: '특별회의', memo: undefined })
+    expect(onUpdateOccurrence).toHaveBeenCalledWith(7, '2026-03-09', { title: '특별회의', memo: '' })
   })
 
   it('시리즈 수정은 앵커 날짜로 채워지고 저장 시 categoryId null을 포함해 호출된다', () => {

@@ -17,7 +17,7 @@ export function Highlight({ text, query }: HighlightProps) {
   while (index !== -1) {
     if (index > cursor) parts.push(text.slice(cursor, index))
     parts.push(
-      <mark key={index} className="rounded bg-yellow-200 px-0.5 text-neutral-900">
+      <mark key={index} className="marker bg-transparent font-medium text-inherit">
         {text.slice(index, index + needle.length)}
       </mark>,
     )

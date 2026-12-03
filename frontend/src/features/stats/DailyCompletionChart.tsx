@@ -46,7 +46,7 @@ export function DailyCompletionChart({ daily, completedLabel, totalLabel }: Dail
           {completedLabel}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block size-2.5 rounded-full bg-muted-foreground/60" />
+          <span className="inline-block size-2.5 rounded-full bg-chart-2" />
           {totalLabel}
         </span>
       </div>
@@ -64,10 +64,10 @@ export function DailyCompletionChart({ daily, completedLabel, totalLabel }: Dail
           />
           <Tooltip
             content={<CustomTooltip completedLabel={completedLabel} totalLabel={totalLabel} />}
-            cursor={{ fill: 'var(--color-accent)' }}
+            cursor={{ fill: 'var(--color-accent)', opacity: 0.6 }}
           />
           <Bar dataKey="completed" stackId="a" fill="var(--color-primary)" radius={[0, 0, 2, 2]} maxBarSize={14} />
-          <Bar dataKey="remaining" stackId="a" fill="var(--color-muted-foreground)" fillOpacity={0.6} radius={[2, 2, 0, 0]} maxBarSize={14} />
+          <Bar dataKey="remaining" stackId="a" fill="var(--color-chart-2)" radius={[2, 2, 0, 0]} maxBarSize={14} />
         </BarChart>
       </ResponsiveContainer>
     </div>

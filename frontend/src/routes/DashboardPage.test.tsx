@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { DashboardPage } from './DashboardPage'
-import { formatDisplayDate, todayISO } from '@/lib/date'
+import { formatTitleDate, todayISO } from '@/lib/date'
 
 vi.mock('@/features/auth/AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, displayName: '테스터' }, logout: vi.fn() }),
@@ -59,7 +59,8 @@ describe('DashboardPage', () => {
     )
 
     expect(mockUseTasksQuery).toHaveBeenLastCalledWith('2025-03-05')
-    expect(screen.getByText(formatDisplayDate('2025-03-05'))).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: formatTitleDate('2025-03-05') })).toBeInTheDocument()
+    expect(screen.getByText('2025년')).toBeInTheDocument()
   })
 
   it('잘못된 ?date 값이면 오늘로 폴백한다', () => {

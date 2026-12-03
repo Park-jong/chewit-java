@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
+import { TEXT_MAX_LENGTH } from '@/lib/limits'
 import { ChevronDown, ChevronRight, Copy, Trash2 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { NavBar } from '@/components/NavBar'
-import { useAuth } from '@/features/auth/AuthContext'
+import { AppShell } from '@/components/AppShell'
+import { PageTitle, StatusNote } from '@/components/page'
 import {
   useAddChecklistItemMutation,
   useChecklistsQuery,
@@ -28,8 +29,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 export function ChecklistsPage() {
-  const { user, logout } = useAuth()
-
   const checklistsQuery = useChecklistsQuery()
   const categoriesQuery = useCategoriesQuery()
   const categories = categoriesQuery.data ?? []
@@ -179,42 +178,27 @@ export function ChecklistsPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">chewit</h1>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">{user?.displayName}님</span>
-          <Button variant="outline" onClick={logout}>
-            로그아웃
-          </Button>
-        </div>
-      </div>
-
-      <NavBar />
-
-      <h2 className="text-lg font-medium">체크리스트</h2>
+    <AppShell>
+      <PageTitle description="여행 준비물, 장보기 목록처럼 반복해서 쓰는 목록을 모아 둡니다.">체크리스트</PageTitle>
 
       <AddChecklistForm onAdd={handleAdd} categories={categories} disabled={createChecklist.isPending} />
 
-      <div className="flex flex-col gap-2">
-        {checklistsQuery.isPending && (
-          <p className="text-center text-sm text-muted-foreground">불러오는 중...</p>
-        )}
-        {checklistsQuery.isError && (
-          <p className="text-center text-sm text-destructive">체크리스트를 불러오지 못했습니다.</p>
-        )}
-        {checklistsQuery.data?.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">체크리스트가 없습니다.</p>
-        )}
-        {checklistsQuery.data?.map((checklist) => {
+      {checklistsQuery.isPending && <StatusNote>불러오는 중...</StatusNote>}
+      {checklistsQuery.isError && <StatusNote tone="error">체크리스트를 불러오지 못했습니다.</StatusNote>}
+      {checklistsQuery.data?.length === 0 && (
+        <StatusNote>체크리스트가 없습니다. 위에서 첫 목록을 만들어 보세요.</StatusNote>
+      )}
+      {checklistsQuery.data && checklistsQuery.data.length > 0 && (
+      <div className="list-group">
+        {checklistsQuery.data.map((checklist) => {
           const doneCount = checklist.items.filter((item) => item.checked).length
           const isExpanded = expandedId === checklist.id
           return (
-            <div key={checklist.id} className="rounded-md border">
-              <div className="flex items-center gap-3 p-3">
+            <div key={checklist.id}>
+              <div className="flex items-center gap-2 py-3 pr-2 pl-3">
                 <button
                   type="button"
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   onClick={() => handleToggleExpand(checklist.id)}
                   aria-expanded={isExpanded}
                 >
@@ -223,17 +207,31 @@ export function ChecklistsPage() {
                   ) : (
                     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                   )}
-                  <span className="min-w-0 flex-1">
-                    <p className="truncate">{checklist.title}</p>
-                    <CategoryBadge category={checklist.category} />
-                    <p className="text-sm text-muted-foreground">
-                      {doneCount}/{checklist.items.length} 완료
-                    </p>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate font-medium">{checklist.title}</span>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                        {doneCount}/{checklist.items.length} 완료
+                      </span>
+                      <CategoryBadge category={checklist.category} />
+                    </span>
                   </span>
+                  {checklist.items.length > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="hidden h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted sm:block"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-primary"
+                        style={{ width: `${(doneCount / checklist.items.length) * 100}%` }}
+                      />
+                    </span>
+                  )}
                 </button>
                 <Button
                   variant="ghost"
-                  size="icon"
+                  size="icon-sm"
+                  className="text-muted-foreground"
                   disabled={isMutating}
                   onClick={() => handleDuplicate(checklist.id)}
                   aria-label="복제"
@@ -243,7 +241,8 @@ export function ChecklistsPage() {
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon"
+                  size="icon-sm"
+                  className="text-muted-foreground"
                   disabled={isMutating}
                   onClick={() => handleDelete(checklist.id)}
                   aria-label="삭제"
@@ -253,10 +252,12 @@ export function ChecklistsPage() {
               </div>
 
               {isExpanded && (
-                <div className="flex flex-col gap-3 border-t p-3">
-                  <form onSubmit={(event) => handleRenameSubmit(event, checklist)} className="flex gap-2">
+                <div className="flex flex-col gap-3 border-t bg-accent/40 p-4">
+                  <div className="flex flex-wrap gap-2">
+                  <form onSubmit={(event) => handleRenameSubmit(event, checklist)} className="flex min-w-0 flex-1 basis-64 gap-2">
                     <Input
                       value={title ?? checklist.title}
+                      maxLength={TEXT_MAX_LENGTH}
                       onChange={(event) => setTitle(event.target.value)}
                       onKeyDown={(event) => {
                         if (event.key === 'Escape') setTitle(null)
@@ -273,18 +274,18 @@ export function ChecklistsPage() {
                     value={checklist.category?.id ?? null}
                     onChange={(categoryId) => handleChangeCategory(checklist, categoryId)}
                     disabled={renameChecklist.isPending}
-                    className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs"
                   />
+                  </div>
 
                   <AddChecklistItemForm
                     onAdd={(content) => handleAddItem(checklist.id, content)}
                     disabled={addItem.isPending}
                   />
 
-                  <div className="flex flex-col gap-2">
-                    {checklist.items.length === 0 && (
-                      <p className="text-center text-sm text-muted-foreground">항목이 없습니다.</p>
-                    )}
+                  {checklist.items.length === 0 ? (
+                    <StatusNote>항목이 없습니다.</StatusNote>
+                  ) : (
+                  <div className="list-group">
                     {checklist.items.map((item, index) => (
                       <ChecklistItemRow
                         key={item.id}
@@ -305,12 +306,14 @@ export function ChecklistsPage() {
                       />
                     ))}
                   </div>
+                  )}
                 </div>
               )}
             </div>
           )
         })}
       </div>
-    </div>
+      )}
+    </AppShell>
   )
 }

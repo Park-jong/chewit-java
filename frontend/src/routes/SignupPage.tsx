@@ -1,5 +1,5 @@
-import { ThemeToggle } from '@/features/theme/ThemeToggle'
 import { useState } from 'react'
+import { DISPLAY_NAME_MAX_LENGTH } from '@/lib/limits'
 import { Link, useNavigate } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -8,14 +8,7 @@ import { signupSchema, type SignupFormValues } from '@/features/auth/schemas'
 import { getErrorMessage } from '@/lib/error'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { AuthLayout } from '@/components/AuthLayout'
 import {
   Form,
   FormControl,
@@ -46,18 +39,10 @@ export function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center p-4">
-      <div className="fixed right-3 top-3">
-        <ThemeToggle />
-      </div>
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>chewit 회원가입</CardTitle>
-          <CardDescription>몇 가지 정보만 입력하면 시작할 수 있어요.</CardDescription>
-        </CardHeader>
+    <AuthLayout title="회원가입" description="몇 가지 정보만 입력하면 시작할 수 있어요.">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent className="grid gap-4">
+            <div className="grid gap-4">
               <FormField
                 control={form.control}
                 name="displayName"
@@ -65,7 +50,7 @@ export function SignupPage() {
                   <FormItem>
                     <FormLabel>이름</FormLabel>
                     <FormControl>
-                      <Input placeholder="닉네임" {...field} />
+                      <Input placeholder="닉네임" maxLength={DISPLAY_NAME_MAX_LENGTH} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -98,21 +83,20 @@ export function SignupPage() {
                 )}
               />
               {formError && <p className="text-sm text-destructive">{formError}</p>}
-            </CardContent>
-            <CardFooter className="mt-4 flex flex-col gap-3">
+            </div>
+            <div className="mt-6 flex flex-col gap-3">
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? '가입 중...' : '회원가입'}
               </Button>
               <p className="text-sm text-muted-foreground">
                 이미 계정이 있으신가요?{' '}
-                <Link to="/login" className="text-primary underline underline-offset-4">
+                <Link to="/login" className="font-medium text-primary underline underline-offset-4">
                   로그인
                 </Link>
               </p>
-            </CardFooter>
+            </div>
           </form>
         </Form>
-      </Card>
-    </div>
+    </AuthLayout>
   )
 }

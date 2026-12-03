@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Section } from '@/components/page'
 import { todayISO } from '@/lib/date'
 import { getErrorMessage } from '@/lib/error'
 import { exportFileName, fetchExport, saveBlob, type ExportFormat } from './api'
@@ -23,11 +23,8 @@ export function ExportCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-sm font-medium">데이터 내보내기</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+    <Section title="데이터 내보내기">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
         <p className="text-sm text-muted-foreground">
           카테고리, 할일, 이벤트, 체크리스트, 루틴 전체를 내 기기로 저장합니다.
         </p>
@@ -41,7 +38,7 @@ export function ExportCard() {
             {pending === 'csv' ? 'CSV 내보내는 중...' : 'CSV 내보내기'}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </Section>
   )
 }

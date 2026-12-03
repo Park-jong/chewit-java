@@ -6,7 +6,7 @@ export function ProtectedRoute() {
   const { status } = useAuth()
 
   if (status === 'loading') {
-    return <div className="flex min-h-svh items-center justify-center">불러오는 중...</div>
+    return <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">불러오는 중...</div>
   }
 
   if (status === 'unauthenticated') {
