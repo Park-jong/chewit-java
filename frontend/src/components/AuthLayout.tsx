@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/features/theme/ThemeToggle'
 
 interface AuthLayoutProps {
@@ -7,7 +8,7 @@ interface AuthLayoutProps {
   children: ReactNode
 }
 
-// 로그인·회원가입 공통 틀. 워드마크와 한 줄 소개 아래에 폼 카드를 둔다.
+// 로그인·회원가입 공통 틀. 로고와 한 줄 소개 아래에 폼 카드를 둔다.
 export function AuthLayout({ title, description, children }: AuthLayoutProps) {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center px-4 py-10">
@@ -15,9 +16,10 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
         <ThemeToggle />
       </div>
       <div className="flex w-full max-w-sm flex-col gap-8">
-        <div className="flex flex-col gap-2">
-          <p className="text-[2.75rem] leading-none font-extrabold tracking-[-0.05em]">
-            <span className="marker">chewit</span>
+        <div className="flex flex-col gap-3">
+          <p className="text-primary">
+            <Logo className="block h-11" />
+            <span className="sr-only">chewit</span>
           </p>
           <p className="text-muted-foreground">할 일, 루틴, 일정을 하루 한 장에 정리하는 플래너</p>
         </div>

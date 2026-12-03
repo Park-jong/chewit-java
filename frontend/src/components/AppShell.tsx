@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Logo } from '@/components/Logo'
 import { NavBar } from '@/components/NavBar'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -13,7 +14,7 @@ interface AppShellProps {
   wide?: boolean
 }
 
-// 로그인한 화면 공통 틀: 워드마크, 알림·테마·계정 버튼, 탭 내비게이션, 본문.
+// 로그인한 화면 공통 틀: 로고, 알림·테마·계정 버튼, 탭 내비게이션, 본문.
 export function AppShell({ children, wide = false }: AppShellProps) {
   const { user, logout } = useAuth()
 
@@ -28,9 +29,10 @@ export function AppShell({ children, wide = false }: AppShellProps) {
         <div className="flex items-center justify-between gap-3">
           <Link
             to="/"
-            className="rounded-sm text-[1.375rem] leading-none font-extrabold tracking-[-0.045em] text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            aria-label="chewit 홈"
+            className="shrink-0 rounded-sm text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            chewit
+            <Logo />
           </Link>
           <div className="flex min-w-0 items-center gap-0.5">
             <ReminderControl />

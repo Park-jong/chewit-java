@@ -63,6 +63,18 @@ describe('DashboardPage', () => {
     expect(screen.getByText('2025년')).toBeInTheDocument()
   })
 
+  it('헤더 로고는 chewit 홈 링크이고 로고 SVG는 스크린리더에서 숨긴다', () => {
+    render(
+      <MemoryRouter initialEntries={['/?date=2025-03-05']}>
+        <DashboardPage />
+      </MemoryRouter>,
+    )
+
+    const home = screen.getByRole('link', { name: 'chewit 홈' })
+    expect(home).toHaveAttribute('href', '/')
+    expect(home.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('잘못된 ?date 값이면 오늘로 폴백한다', () => {
     render(
       <MemoryRouter initialEntries={['/?date=2025-02-30']}>
