@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AppShell } from '@/components/AppShell'
 import { PeriodHeader, Section, StatusNote } from '@/components/page'
-import { weekdayTextClass } from '@/lib/weekday'
+import { MonthGrid } from '@/features/calendar/MonthGrid'
 import {
   useCreateEventMutation,
   useDeleteEventMutation,
@@ -14,7 +14,6 @@ import {
 } from '@/features/events/hooks'
 import { EventItem } from '@/features/events/EventItem'
 import { AddEventForm } from '@/features/events/AddEventForm'
-import { CategoryDot } from '@/features/categories/CategoryDot'
 import { useCategoriesQuery } from '@/features/categories/hooks'
 import type { Event, RecurrenceType, UpdateEventRequest } from '@/features/events/types'
 import {
@@ -26,27 +25,6 @@ import {
   todayYearMonth,
 } from '@/lib/date'
 import { getErrorMessage } from '@/lib/error'
-import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
-
-const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
-
-const MAX_VISIBLE_EVENTS = 3
-
-function buildMonthGrid(month: string): (string | null)[] {
-  const [year, monthNumber] = month.split('-').map(Number)
-  const firstDayOfWeek = new Date(year, monthNumber - 1, 1).getDay()
-  const daysInMonth = new Date(year, monthNumber, 0).getDate()
-
-  const cells: (string | null)[] = Array.from({ length: firstDayOfWeek }, () => null)
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    cells.push(`${month}-${String(day).padStart(2, '0')}`)
-  }
-  while (cells.length % 7 !== 0) {
-    cells.push(null)
-  }
-  return cells
-}
 
 function groupEventsByDate(events: Event[] | undefined): Map<string, Event[]> {
   const map = new Map<string, Event[]>()
@@ -81,8 +59,6 @@ export function EventsPage() {
     updateOccurrence.isPending ||
     updateEvent.isPending
   const eventsByDate = groupEventsByDate(eventsQuery.data)
-  const cells = buildMonthGrid(month)
-  const today = todayISO()
   const selectedEvents = eventsByDate.get(selectedDate) ?? []
 
   function handleSelectMonth(nextMonth: string) {
@@ -155,64 +131,18 @@ export function EventsPage() {
       {eventsQuery.isError && <StatusNote tone="error">이벤트를 불러오지 못했습니다.</StatusNote>}
 
       {eventsQuery.data && (
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <div className="grid min-w-[36rem] grid-cols-7 gap-px overflow-hidden rounded-lg border bg-border text-sm">
-            {WEEKDAY_LABELS.map((label, index) => (
-              <div
-                key={label}
-                className={cn('bg-card px-2 py-1.5 text-xs font-medium text-muted-foreground', weekdayTextClass(index))}
-              >
-                {label}
-              </div>
-            ))}
-            {cells.map((date, index) => {
-              if (!date) {
-                return <div key={`empty-${index}`} className="min-h-24 bg-background" />
-              }
-              const dayEvents = eventsByDate.get(date) ?? []
-              const visibleEvents = dayEvents.slice(0, MAX_VISIBLE_EVENTS)
-              const remaining = dayEvents.length - visibleEvents.length
-              const dayNumber = Number(date.slice(-2))
-              const isSelected = date === selectedDate
-
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  onClick={() => setSelectedDate(date)}
-                  aria-current={isSelected ? 'date' : undefined}
-                  className={cn(
-                    'flex min-h-24 flex-col gap-1 bg-card p-1.5 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset',
-                    isSelected && 'bg-accent shadow-[inset_0_0_0_2px_var(--color-primary)]',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'w-fit rounded-sm px-1 text-xs font-medium tabular-nums',
-                      weekdayTextClass(index % 7),
-                      date === today && 'bg-highlight font-bold text-highlight-foreground',
-                    )}
-                  >
-                    {dayNumber}
-                  </span>
-                  <div className="flex w-full min-w-0 flex-col gap-0.5">
-                    {visibleEvents.map((event) => (
-                      <span key={event.id} className="flex items-center gap-1">
-                        <CategoryDot category={event.category} reserveSpace />
-                        <span className="truncate text-xs">{event.title}</span>
-                      </span>
-                    ))}
-                    {remaining > 0 && (
-                      <Badge variant="secondary" className="w-fit text-[10px] font-normal">
-                        +{remaining}개 더
-                      </Badge>
-                    )}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <MonthGrid
+          month={month}
+          itemsFor={(date) =>
+            (eventsByDate.get(date) ?? []).map((event) => ({
+              key: String(event.id),
+              label: event.title,
+              category: event.category,
+            }))
+          }
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+        />
       )}
 
       <Section title={formatDisplayDate(selectedDate)} meta={selectedEvents.length > 0 ? `${selectedEvents.length}건` : undefined}>
