@@ -12,7 +12,7 @@ public class AuthDtos {
     public record SignupRequest(
             @NotBlank @Email String email,
             @NotBlank @Size(min = 8, max = 100) String password,
-            @NotBlank String displayName
+            @NotBlank @Size(max = 50) String displayName
     ) {
     }
 

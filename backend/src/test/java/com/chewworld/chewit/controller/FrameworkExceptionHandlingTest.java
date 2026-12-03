@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static com.chewworld.chewit.controller.support.ControllerTestSupport.authenticatedAs;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -60,6 +61,18 @@ class FrameworkExceptionHandlingTest extends ControllerSliceTestBase {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("파라미터 형식이 올바르지 않습니다: date"));
+    }
+
+    @Test
+    void DB_제약_위반은_409를_반환한다() throws Exception {
+        when(routineService.toggleCompletion(1L, 5L, java.time.LocalDate.of(2026, 1, 1)))
+                .thenThrow(new org.springframework.dao.DataIntegrityViolationException("duplicate key"));
+
+        mockMvc.perform(patch("/api/routines/5/toggle").param("date", "2026-01-01")
+                        .with(authenticatedAs(1L)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("요청을 처리할 수 없습니다(데이터 충돌). 새로고침 후 다시 시도해 주세요."));
     }
 
     @Test

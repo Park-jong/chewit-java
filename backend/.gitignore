@@ -36,3 +36,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Local profile (dev secret) ###
+src/main/resources/application-local.properties

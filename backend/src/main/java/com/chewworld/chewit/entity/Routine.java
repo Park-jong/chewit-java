@@ -22,6 +22,8 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -61,4 +63,15 @@ public class Routine {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
+
+    // 생성일은 서버 시간대 기준. 생성 시각이 없으면(저장 전) null
+    public LocalDate createdLocalDate() {
+        return createdAt == null ? null : LocalDate.ofInstant(createdAt, ZoneId.systemDefault());
+    }
+
+    // 해당 날짜에 루틴이 이미 존재했는지(생성일 당일 포함)
+    public boolean existedOn(LocalDate date) {
+        LocalDate createdDate = createdLocalDate();
+        return createdDate == null || !date.isBefore(createdDate);
+    }
 }

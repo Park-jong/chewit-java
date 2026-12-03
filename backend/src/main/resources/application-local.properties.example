@@ -1,0 +1,4 @@
+# DEV ONLY - application-local.properties(gitignored)로 복사한 뒤 값을 바꿔 쓰세요.
+# 운영에서는 이 값을 쓰지 말고 JWT_SECRET 환경변수를 설정하세요.
+# UTF-8 32바이트 이상이 필수이며, 길수록 HS384(48바이트+)·HS512(64바이트+)로 강해집니다.
+jwt.secret=change-me-dev-only-0123456789abcdef0123456789abcdef0123456789abcdef

@@ -87,6 +87,20 @@ class TaskControllerTest extends com.chewworld.chewit.controller.support.Control
     }
 
     @Test
+    void create_제목이나_메모가_255자를_넘으면_400을_반환한다() throws Exception {
+        LocalDate date = LocalDate.of(2026, 8, 17);
+        for (CreateTaskRequest request : new CreateTaskRequest[] {
+                new CreateTaskRequest("a".repeat(256), null, date, null, null, null),
+                new CreateTaskRequest("제목", "a".repeat(256), date, null, null, null)}) {
+            mockMvc.perform(post("/api/tasks")
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     void create_categoryId를_보내면_카테고리가_응답에_포함된다() throws Exception {
         LocalDate date = LocalDate.of(2026, 8, 17);
         CreateTaskRequest request = new CreateTaskRequest("새 할일", null, date, 5L, null, null);

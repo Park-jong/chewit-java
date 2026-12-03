@@ -66,6 +66,17 @@ class AuthControllerTest extends com.chewworld.chewit.controller.support.Control
     }
 
     @Test
+    void signup_표시이름이_50자를_넘으면_400을_반환한다() throws Exception {
+        SignupRequest request = new SignupRequest("test@test.com", "password123", "가".repeat(51));
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("displayName")));
+    }
+
+    @Test
     void signup_이메일이_중복이면_409를_반환한다() throws Exception {
         SignupRequest request = new SignupRequest("test@test.com", "password123", "닉네임");
         when(authService.signup(any())).thenThrow(new DuplicateEmailException("이미 가입된 이메일입니다."));

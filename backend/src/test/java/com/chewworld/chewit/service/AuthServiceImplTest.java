@@ -6,6 +6,7 @@ import com.chewworld.chewit.dto.AuthDtos.SignupRequest;
 import com.chewworld.chewit.dto.AuthDtos.UserResponse;
 import com.chewworld.chewit.entity.User;
 import com.chewworld.chewit.exception.DuplicateEmailException;
+import com.chewworld.chewit.exception.InvalidRequestException;
 import com.chewworld.chewit.exception.ResourceNotFoundException;
 import com.chewworld.chewit.repository.UserRepository;
 import com.chewworld.chewit.security.JwtTokenProvider;
@@ -41,6 +42,26 @@ class AuthServiceImplTest {
 
     @InjectMocks
     private AuthServiceImpl authService;
+
+    @Test
+    void signup_비밀번호가_72바이트를_넘으면_400예외() {
+        // 한글 25자 = 75바이트 (DTO 글자수 제한 100자는 통과)
+        SignupRequest request = new SignupRequest("test@example.com", "가".repeat(25), "테스터");
+
+        assertThatThrownBy(() -> authService.signup(request)).isInstanceOf(InvalidRequestException.class);
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void login_비밀번호가_72바이트를_넘으면_인코더를_호출하지_않고_401예외() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(
+                User.builder().email("test@example.com").passwordHash("hashed").displayName("테스터").build()));
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("test@example.com", "가".repeat(25))))
+                .isInstanceOf(BadCredentialsException.class);
+        verify(passwordEncoder, never()).matches(any(), any());
+    }
 
     @Test
     void signup_저장하고_토큰을_발급한다() {

@@ -115,7 +115,7 @@ public class ChecklistServiceImpl implements ChecklistService {
         ChecklistItem item = ChecklistItem.builder()
                 .checklist(checklist)
                 .content(request.content())
-                .sortOrder(checklist.getItems().size())
+                .sortOrder(checklist.getItems().stream().mapToInt(ChecklistItem::getSortOrder).max().orElse(-1) + 1)
                 .build();
         checklist.getItems().add(item);
         checklistRepository.flush();

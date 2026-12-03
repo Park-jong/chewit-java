@@ -5,6 +5,7 @@ import com.chewworld.chewit.entity.TaskPriority;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,8 +17,8 @@ public class TaskDtos {
     }
 
     public record CreateTaskRequest(
-            @NotBlank String title,
-            String memo,
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo,
             @NotNull LocalDate date,
             Long categoryId,
             TaskPriority priority,
@@ -27,8 +28,8 @@ public class TaskDtos {
     }
 
     public record UpdateTaskRequest(
-            @NotBlank String title,
-            String memo,
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo,
             @NotNull LocalDate date,
             // PATCH는 전체 교체: categoryId가 null이면 카테고리를 해제한다
             Long categoryId,

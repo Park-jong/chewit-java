@@ -3,6 +3,7 @@ package com.chewworld.chewit.dto;
 import com.chewworld.chewit.dto.CategoryDtos.CategorySummary;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 import java.util.List;
@@ -13,25 +14,25 @@ public class ChecklistDtos {
     }
 
     public record CreateChecklistRequest(
-            @NotBlank String title,
+            @NotBlank @Size(max = 255) String title,
             Long categoryId
     ) {
     }
 
     public record UpdateChecklistRequest(
-            @NotBlank String title,
+            @NotBlank @Size(max = 255) String title,
             // PATCH는 전체 교체: categoryId가 null이면 카테고리를 해제한다
             Long categoryId
     ) {
     }
 
     public record CreateChecklistItemRequest(
-            @NotBlank String content
+            @NotBlank @Size(max = 255) String content
     ) {
     }
 
     public record UpdateChecklistItemRequest(
-            @NotBlank String content
+            @NotBlank @Size(max = 255) String content
     ) {
     }
 

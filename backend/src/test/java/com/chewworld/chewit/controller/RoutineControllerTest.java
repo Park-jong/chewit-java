@@ -145,4 +145,30 @@ class RoutineControllerTest extends com.chewworld.chewit.controller.support.Cont
         mockMvc.perform(delete("/api/routines/{id}", 1L).with(authenticatedAs(1L)))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void create_제목이나_메모가_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new CreateRoutineRequest("a".repeat(256), null, Set.of(DayOfWeek.MONDAY)),
+                new CreateRoutineRequest("제목", "a".repeat(256), Set.of(DayOfWeek.MONDAY))}) {
+            mockMvc.perform(post("/api/routines")
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void update_제목이나_메모가_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new UpdateRoutineRequest("a".repeat(256), null, Set.of(DayOfWeek.TUESDAY), true),
+                new UpdateRoutineRequest("제목", "a".repeat(256), Set.of(DayOfWeek.TUESDAY), true)}) {
+            mockMvc.perform(patch("/api/routines/{id}", 1L)
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
 }

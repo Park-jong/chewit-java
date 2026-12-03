@@ -206,4 +206,52 @@ class ChecklistControllerTest extends com.chewworld.chewit.controller.support.Co
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void create_제목이_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new CreateChecklistRequest("a".repeat(256), null)}) {
+            mockMvc.perform(post("/api/checklists")
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void rename_제목이_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new UpdateChecklistRequest("a".repeat(256), null)}) {
+            mockMvc.perform(patch("/api/checklists/{id}", 1L)
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void addItem_내용이_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new CreateChecklistItemRequest("a".repeat(256))}) {
+            mockMvc.perform(post("/api/checklists/{id}/items", 1L)
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void updateItem_내용이_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new UpdateChecklistItemRequest("a".repeat(256))}) {
+            mockMvc.perform(patch("/api/checklists/{id}/items/{itemId}", 1L, 1L)
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
 }

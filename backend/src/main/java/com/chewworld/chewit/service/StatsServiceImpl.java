@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -92,15 +91,19 @@ public class StatsServiceImpl implements StatsService {
                 .collect(Collectors.groupingBy(RoutineCompletion::getDate,
                         Collectors.mapping(completion -> completion.getRoutine().getId(), Collectors.toSet())));
 
+        LocalDate today = LocalDate.now();
         List<DailyCount> daily = monthStart.datesUntil(monthEnd.plusDays(1))
                 .map(date -> {
                     DayOfWeek dayOfWeek = date.getDayOfWeek();
                     Set<Long> doneRoutineIds = doneRoutineIdsByDate.getOrDefault(date, Set.of());
-                    long expected = activeRoutines.stream()
+                    // 루틴 생성일 이전과 오늘 이후(미래)는 기대 횟수에 포함하지 않는다.
+                    long expected = date.isAfter(today) ? 0 : activeRoutines.stream()
                             .filter(routine -> routine.getDaysOfWeek().contains(dayOfWeek))
+                            .filter(routine -> routine.existedOn(date))
                             .count();
-                    long completed = activeRoutines.stream()
+                    long completed = date.isAfter(today) ? 0 : activeRoutines.stream()
                             .filter(routine -> routine.getDaysOfWeek().contains(dayOfWeek) && doneRoutineIds.contains(routine.getId()))
+                            .filter(routine -> routine.existedOn(date))
                             .count();
                     return new DailyCount(date, (int) expected, (int) completed);
                 })
@@ -136,10 +139,8 @@ public class StatsServiceImpl implements StatsService {
         // 정렬은 안정 정렬이라 동률이면 생성 순서가 유지된다.
         return activeRoutines.stream()
                 .map(routine -> {
-                    LocalDate createdDate = routine.getCreatedAt() == null ? null
-                            : LocalDate.ofInstant(routine.getCreatedAt(), ZoneId.systemDefault());
                     Streak streak = StreakCalculator.compute(routine.getDaysOfWeek(),
-                            datesByRoutineId.getOrDefault(routine.getId(), Set.of()), createdDate, asOf);
+                            datesByRoutineId.getOrDefault(routine.getId(), Set.of()), routine.createdLocalDate(), asOf);
                     return new RoutineStreak(routine.getId(), routine.getTitle(), streak.current(), streak.longest());
                 })
                 .filter(streak -> streak.currentStreak() > 0 || streak.longestStreak() > 0)

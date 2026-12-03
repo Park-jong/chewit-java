@@ -64,6 +64,8 @@ public class CalendarServiceImpl implements CalendarService {
                     Set<Long> doneRoutineIds = doneRoutineIdsByDate.getOrDefault(date, Set.of());
                     List<CalendarRoutineItem> routineItems = activeRoutines.stream()
                             .filter(routine -> routine.getDaysOfWeek().contains(dayOfWeek))
+                            // 루틴 생성일 이전 날짜에는 표시하지 않는다(미래 날짜는 표시).
+                            .filter(routine -> routine.existedOn(date))
                             .map(routine -> new CalendarRoutineItem(routine.getId(), routine.getTitle(),
                                     doneRoutineIds.contains(routine.getId())))
                             .toList();

@@ -2,6 +2,7 @@ package com.chewworld.chewit.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -13,15 +14,15 @@ public class RoutineDtos {
     }
 
     public record CreateRoutineRequest(
-            @NotBlank String title,
-            String memo,
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo,
             @NotEmpty Set<DayOfWeek> daysOfWeek
     ) {
     }
 
     public record UpdateRoutineRequest(
-            @NotBlank String title,
-            String memo,
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo,
             @NotEmpty Set<DayOfWeek> daysOfWeek,
             boolean active
     ) {

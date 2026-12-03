@@ -97,6 +97,16 @@ cd backend
 ./gradlew bootRun        # Windows: gradlew.bat bootRun
 ```
 
+`bootRun`은 `local` 프로필을 켭니다. 예시 파일을 복사해 `application-local.properties`를 만들고 `jwt.secret` 값을 반드시 바꿔 쓰세요(UTF-8 32바이트 이상 필수, 64바이트 이상 권장, git에 올라가지 않음). 그 외 방식으로 실행할 때는 `JWT_SECRET` 환경 변수를 지정해야 합니다.
+
+```bash
+cp backend/src/main/resources/application-local.properties.example backend/src/main/resources/application-local.properties
+```
+
+```powershell
+Copy-Item backend/src/main/resources/application-local.properties.example backend/src/main/resources/application-local.properties
+```
+
 - API 서버: http://localhost:8080
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 
@@ -120,7 +130,7 @@ npm run dev
 | `DB_NAME` | `chewit` | 데이터베이스 이름 |
 | `DB_USERNAME` | `chewit` | DB 사용자 |
 | `DB_PASSWORD` | `chewit` | DB 비밀번호 |
-| `JWT_SECRET` | 개발용 고정 문자열 | JWT 서명 키 — **운영 환경에서는 반드시 변경** |
+| `JWT_SECRET` | 없음(필수) | JWT 서명 키 — 미설정 시 서버가 기동되지 않음. 로컬 `bootRun`은 `local` 프로필(`backend/src/main/resources/application-local.properties`, git 무시)의 개발용 값을 사용 |
 | `JWT_EXPIRATION_MS` | `86400000` (24시간) | 토큰 만료 시간 |
 
 ## 테스트

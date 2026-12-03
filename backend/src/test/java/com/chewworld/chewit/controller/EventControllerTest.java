@@ -193,4 +193,43 @@ class EventControllerTest extends com.chewworld.chewit.controller.support.Contro
                         .content(objectMapper.writeValueAsString(new UpdateOccurrenceRequest("x", null))))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void create_제목이나_메모가_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new CreateEventRequest("a".repeat(256), null, LocalDate.of(2026, 3, 5), RecurrenceType.NONE, null),
+                new CreateEventRequest("제목", "a".repeat(256), LocalDate.of(2026, 3, 5), RecurrenceType.NONE, null)}) {
+            mockMvc.perform(post("/api/events")
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void update_제목이나_메모가_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new UpdateEventRequest("a".repeat(256), null, LocalDate.of(2026, 3, 6), RecurrenceType.NONE, null),
+                new UpdateEventRequest("제목", "a".repeat(256), LocalDate.of(2026, 3, 6), RecurrenceType.NONE, null)}) {
+            mockMvc.perform(patch("/api/events/{id}", 1L)
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void updateOccurrence_제목이나_메모가_255자를_넘으면_400을_반환한다() throws Exception {
+        for (Object request : new Object[] {
+                new UpdateOccurrenceRequest("a".repeat(256), null),
+                new UpdateOccurrenceRequest("제목", "a".repeat(256))}) {
+            mockMvc.perform(patch("/api/events/{id}/occurrences/{date}", 1L, "2026-08-10")
+                            .with(authenticatedAs(1L))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
+    }
 }

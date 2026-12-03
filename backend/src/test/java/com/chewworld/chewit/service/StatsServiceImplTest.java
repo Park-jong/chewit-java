@@ -94,6 +94,49 @@ class StatsServiceImplTest {
     }
 
     @Test
+    void monthly_Routine_생성일_이전_날짜는_기대치에서_제외한다() {
+        // 9월 3일에 만들어 매일 수행한 루틴: 3~30일(28일)만 기대치이고 완료율은 100%
+        LocalDate created = LocalDate.of(2026, 9, 3);
+        Routine daily = Routine.builder().id(10L).active(true).daysOfWeek(Set.of(DayOfWeek.values()))
+                .createdAt(created.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()).build();
+        List<RoutineCompletion> completions = created.datesUntil(MONTH.atEndOfMonth().plusDays(1))
+                .map(date -> RoutineCompletion.builder().routine(daily).date(date).build())
+                .toList();
+        when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
+        when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(daily));
+        when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(List.of(10L), MONTH.atDay(1), MONTH.atEndOfMonth()))
+                .thenReturn(completions);
+        lenient().when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(
+                List.of(10L), MONTH.atEndOfMonth().minusDays(365), MONTH.atEndOfMonth())).thenReturn(List.of());
+        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
+
+        MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
+
+        assertThat(response.routineStats().expected()).isEqualTo(28);
+        assertThat(response.routineStats().completed()).isEqualTo(28);
+        assertThat(response.routineStats().completionRate()).isEqualTo(1.0);
+        assertThat(response.routineStats().daily().get(0).total()).isZero();
+    }
+
+    @Test
+    void monthly_Routine_미래_날짜는_기대치에_포함하지_않는다() {
+        YearMonth future = YearMonth.now().plusMonths(1);
+        Routine daily = Routine.builder().id(10L).active(true).daysOfWeek(Set.of(DayOfWeek.values())).build();
+        when(taskRepository.findByUser_IdAndDateBetween(USER_ID, future.atDay(1), future.atEndOfMonth())).thenReturn(List.of());
+        when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(daily));
+        when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(List.of(10L), future.atDay(1), future.atEndOfMonth()))
+                .thenReturn(List.of());
+        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(eventService.listByMonth(USER_ID, future)).thenReturn(List.of());
+
+        MonthlyStatsResponse response = statsService.monthly(USER_ID, future);
+
+        assertThat(response.routineStats().expected()).isZero();
+        assertThat(response.routineStats().completionRate()).isZero();
+    }
+
+    @Test
     void monthly_활성_루틴이_없으면_기대치_0() {
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());

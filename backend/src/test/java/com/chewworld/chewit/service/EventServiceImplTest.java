@@ -282,6 +282,18 @@ class EventServiceImplTest {
     }
 
     @Test
+    void updateOccurrence_빈_메모는_그대로_저장하고_시리즈_메모로_대체되지_않는다() {
+        when(eventRepository.findByIdAndUser_Id(1L, USER_ID)).thenReturn(Optional.of(weekly()));
+        when(overrideRepository.findByEvent_IdAndOccurrenceDate(1L, LocalDate.of(2026, 8, 17))).thenReturn(Optional.empty());
+
+        EventResponse response = eventService.updateOccurrence(USER_ID, 1L, LocalDate.of(2026, 8, 17),
+                new UpdateOccurrenceRequest("이번만", ""));
+
+        assertThat(response.memo()).isEmpty();
+        assertThat(response.seriesMemo()).isEqualTo("시리즈메모");
+    }
+
+    @Test
     void updateOccurrence_잘못된_날짜면_400예외() {
         when(eventRepository.findByIdAndUser_Id(1L, USER_ID)).thenReturn(Optional.of(weekly()));
 

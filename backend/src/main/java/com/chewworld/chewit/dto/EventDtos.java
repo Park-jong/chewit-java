@@ -4,6 +4,7 @@ import com.chewworld.chewit.dto.CategoryDtos.CategorySummary;
 import com.chewworld.chewit.entity.RecurrenceType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -14,8 +15,8 @@ public class EventDtos {
     }
 
     public record CreateEventRequest(
-            @NotBlank String title,
-            String memo,
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo,
             @NotNull LocalDate date,
             @NotNull RecurrenceType recurrence,
             Long categoryId
@@ -23,8 +24,8 @@ public class EventDtos {
     }
 
     public record UpdateEventRequest(
-            @NotBlank String title,
-            String memo,
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo,
             @NotNull LocalDate date,
             @NotNull RecurrenceType recurrence,
             // PATCH는 전체 교체: categoryId가 null이면 카테고리를 해제한다
@@ -49,8 +50,8 @@ public class EventDtos {
     }
 
     public record UpdateOccurrenceRequest(
-            @NotBlank String title,
-            String memo
+            @NotBlank @Size(max = 255) String title,
+            @Size(max = 255) String memo
     ) {
     }
 }

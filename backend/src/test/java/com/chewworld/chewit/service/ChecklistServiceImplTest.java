@@ -175,7 +175,7 @@ class ChecklistServiceImplTest {
     }
 
     @Test
-    void addItem_기존_항목_수만큼_sortOrder를_부여하고_flush한다() {
+    void addItem_기존_최대_sortOrder_다음_값을_부여하고_flush한다() {
         ChecklistItem existing = ChecklistItem.builder().id(1L).content("우유").sortOrder(0).build();
         Checklist checklist = checklistWithItems(existing);
         when(checklistRepository.findByIdAndUser_Id(CHECKLIST_ID, USER_ID)).thenReturn(Optional.of(checklist));
@@ -186,6 +186,29 @@ class ChecklistServiceImplTest {
         assertThat(response.items().get(1).content()).isEqualTo("빵");
         assertThat(response.items().get(1).sortOrder()).isEqualTo(1);
         verify(checklistRepository).flush();
+    }
+
+    @Test
+    void addItem_중간_항목을_삭제한_뒤에도_sortOrder가_중복되지_않는다() {
+        // A0, B1, C2에서 A를 삭제하면 B1, C2만 남는다.
+        ChecklistItem b = ChecklistItem.builder().id(2L).content("B").sortOrder(1).build();
+        ChecklistItem c = ChecklistItem.builder().id(3L).content("C").sortOrder(2).build();
+        Checklist checklist = checklistWithItems(b, c);
+        when(checklistRepository.findByIdAndUser_Id(CHECKLIST_ID, USER_ID)).thenReturn(Optional.of(checklist));
+
+        ChecklistResponse response = checklistService.addItem(USER_ID, CHECKLIST_ID, new CreateChecklistItemRequest("D"));
+
+        assertThat(response.items()).extracting(i -> i.sortOrder()).containsExactly(1, 2, 3);
+    }
+
+    @Test
+    void addItem_빈_체크리스트면_sortOrder_0을_부여한다() {
+        Checklist checklist = checklistWithItems();
+        when(checklistRepository.findByIdAndUser_Id(CHECKLIST_ID, USER_ID)).thenReturn(Optional.of(checklist));
+
+        ChecklistResponse response = checklistService.addItem(USER_ID, CHECKLIST_ID, new CreateChecklistItemRequest("A"));
+
+        assertThat(response.items().get(0).sortOrder()).isZero();
     }
 
     @Test

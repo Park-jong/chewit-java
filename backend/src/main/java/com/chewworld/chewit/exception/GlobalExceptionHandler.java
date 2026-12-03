@@ -2,6 +2,7 @@ package com.chewworld.chewit.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -72,6 +73,13 @@ public class GlobalExceptionHandler {
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .orElse("잘못된 요청입니다.");
         return build(HttpStatus.BAD_REQUEST, message);
+    }
+
+    // 동시 중복 요청의 유니크 제약 위반 외에 FK/NOT NULL 위반도 여기로 들어온다
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("데이터 무결성 위반", ex);
+        return build(HttpStatus.CONFLICT, "요청을 처리할 수 없습니다(데이터 충돌). 새로고침 후 다시 시도해 주세요.");
     }
 
     @ExceptionHandler(DuplicateEmailException.class)

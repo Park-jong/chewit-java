@@ -15,9 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -141,10 +139,8 @@ public class RoutineServiceImpl implements RoutineService {
 
         Map<Long, Streak> streaks = new HashMap<>();
         for (Routine routine : routines) {
-            LocalDate createdDate = routine.getCreatedAt() == null ? null
-                    : LocalDate.ofInstant(routine.getCreatedAt(), ZoneId.systemDefault());
             streaks.put(routine.getId(), StreakCalculator.compute(routine.getDaysOfWeek(),
-                    datesByRoutineId.getOrDefault(routine.getId(), Set.of()), createdDate, asOf));
+                    datesByRoutineId.getOrDefault(routine.getId(), Set.of()), routine.createdLocalDate(), asOf));
         }
         return streaks;
     }
@@ -187,12 +183,8 @@ public class RoutineServiceImpl implements RoutineService {
     }
 
     private LocalDate effectiveStartDate(Routine routine, LocalDate windowStart) {
-        Instant createdAt = routine.getCreatedAt();
-        if (createdAt == null) {
-            return windowStart;
-        }
-        LocalDate createdDate = LocalDate.ofInstant(createdAt, ZoneId.systemDefault());
-        return createdDate.isAfter(windowStart) ? createdDate : windowStart;
+        LocalDate createdDate = routine.createdLocalDate();
+        return createdDate != null && createdDate.isAfter(windowStart) ? createdDate : windowStart;
     }
 
     private double completionRate(int completed, int scheduled) {

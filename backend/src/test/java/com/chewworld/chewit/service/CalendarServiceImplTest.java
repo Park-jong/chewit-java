@@ -88,6 +88,26 @@ class CalendarServiceImplTest {
     }
 
     @Test
+    void getMonth_루틴은_생성일_이전_날짜에는_표시하지_않는다() {
+        YearMonth month = YearMonth.of(2026, 3);
+        LocalDate created = LocalDate.of(2026, 3, 10);
+        Routine daily = Routine.builder().id(10L).title("운동").daysOfWeek(Set.of(DayOfWeek.values())).active(true)
+                .createdAt(created.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()).build();
+        when(taskRepository.findByUser_IdAndDateBetween(USER_ID, month.atDay(1), month.atEndOfMonth())).thenReturn(List.of());
+        when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(daily));
+        when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(List.of(10L), month.atDay(1), month.atEndOfMonth()))
+                .thenReturn(List.of());
+        when(eventService.listByMonth(USER_ID, month)).thenReturn(List.of());
+
+        CalendarMonthResponse response = calendarService.getMonth(USER_ID, month);
+
+        assertThat(response.days().stream().filter(d -> d.date().isBefore(created)))
+                .allSatisfy(d -> assertThat(d.routines()).isEmpty());
+        assertThat(response.days().stream().filter(d -> !d.date().isBefore(created)))
+                .allSatisfy(d -> assertThat(d.routines()).hasSize(1));
+    }
+
+    @Test
     void getMonth_EventService가_반환한_회차를_날짜별로_그룹핑한다() {
         // override(삭제/수정) 반영 자체는 EventServiceImplTest에서 검증한다.
         YearMonth month = YearMonth.of(2026, 3);
