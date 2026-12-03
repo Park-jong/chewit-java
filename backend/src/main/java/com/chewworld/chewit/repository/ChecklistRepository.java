@@ -13,9 +13,6 @@ import java.util.Optional;
 
 public interface ChecklistRepository extends JpaRepository<Checklist, Long> {
 
-    @EntityGraph(attributePaths = "category")
-    List<Checklist> findByUser_IdOrderByCreatedAtAsc(Long userId);
-
     // 제목 또는 아이템 content가 맞는 체크리스트
     @EntityGraph(attributePaths = "category")
     @Query("""
@@ -33,7 +30,7 @@ public interface ChecklistRepository extends JpaRepository<Checklist, Long> {
     @Query("select distinct c from Checklist c left join fetch c.items where c.id in :ids")
     List<Checklist> findWithItemsByIdIn(@Param("ids") List<Long> ids);
 
-    // 내보내기용: 카테고리와 항목을 한 번에 조회한다.
+    // 목록·통계·내보내기용: 카테고리와 항목을 한 번에 조회해 체크리스트마다 항목 쿼리가 나가지 않게 한다.
     @EntityGraph(attributePaths = {"category", "items"})
     List<Checklist> findWithDetailsByUser_IdOrderByCreatedAtAsc(Long userId);
 

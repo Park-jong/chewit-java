@@ -150,7 +150,7 @@ public class StatsServiceImpl implements StatsService {
     }
 
     private ChecklistStats checklistStats(Long userId) {
-        List<Checklist> checklists = checklistRepository.findByUser_IdOrderByCreatedAtAsc(userId);
+        List<Checklist> checklists = checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(userId);
         int totalItems = 0;
         int completedItems = 0;
         for (Checklist checklist : checklists) {

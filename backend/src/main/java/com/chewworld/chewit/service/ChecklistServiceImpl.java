@@ -36,7 +36,7 @@ public class ChecklistServiceImpl implements ChecklistService {
     @Override
     @Transactional(readOnly = true)
     public List<ChecklistResponse> listAll(Long userId) {
-        return checklistRepository.findByUser_IdOrderByCreatedAtAsc(userId).stream()
+        return checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(userId).stream()
                 .map(this::toResponse)
                 .toList();
     }

@@ -61,7 +61,7 @@ class StatsServiceImplTest {
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth()))
                 .thenReturn(List.of(done, notDone));
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
@@ -82,7 +82,7 @@ class StatsServiceImplTest {
                 .thenReturn(List.of(RoutineCompletion.builder().routine(mondayRoutine).date(firstMonday).build()));
         lenient().when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(
                 List.of(10L), MONTH.atEndOfMonth().minusDays(365), MONTH.atEndOfMonth())).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
@@ -108,7 +108,7 @@ class StatsServiceImplTest {
                 .thenReturn(completions);
         lenient().when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(
                 List.of(10L), MONTH.atEndOfMonth().minusDays(365), MONTH.atEndOfMonth())).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
@@ -127,7 +127,7 @@ class StatsServiceImplTest {
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(daily));
         when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(List.of(10L), future.atDay(1), future.atEndOfMonth()))
                 .thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, future)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, future);
@@ -140,7 +140,7 @@ class StatsServiceImplTest {
     void monthly_활성_루틴이_없으면_기대치_0() {
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
@@ -157,7 +157,7 @@ class StatsServiceImplTest {
         Checklist checklist = Checklist.builder().items(List.of(checked, unchecked)).build();
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(checklist));
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(checklist));
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
@@ -172,7 +172,7 @@ class StatsServiceImplTest {
     void monthly_Event_해당월_occurrence_개수를_그대로_사용한다() {
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         EventResponse occurrence = new EventResponse(1L, "회의", null, LocalDate.of(2026, 9, 1), RecurrenceType.WEEKLY, LocalDate.of(2026, 9, 1), null, null, false, "회의", null);
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of(occurrence, occurrence));
 
@@ -186,7 +186,7 @@ class StatsServiceImplTest {
         // override(삭제/수정) 반영 자체는 EventServiceImplTest에서 검증한다.
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         // 주간 반복 중 skipped 회차는 EventService가 이미 제외한 상태
         LocalDate d = LocalDate.of(2026, 9, 1);
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of(
@@ -203,7 +203,7 @@ class StatsServiceImplTest {
     void monthly_month_문자열은_YYYY_MM_형식이다() {
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, MONTH);
@@ -214,7 +214,7 @@ class StatsServiceImplTest {
     private void stubEmptyExceptRoutines(List<Routine> routines) {
         when(taskRepository.findByUser_IdAndDateBetween(USER_ID, MONTH.atDay(1), MONTH.atEndOfMonth())).thenReturn(List.of());
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(routines);
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, MONTH)).thenReturn(List.of());
     }
 
@@ -275,7 +275,7 @@ class StatsServiceImplTest {
         when(routineRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of(routine));
         lenient().when(routineCompletionRepository.findByRoutine_IdInAndDateBetween(
                 List.of(1L), future.atDay(1), future.atEndOfMonth())).thenReturn(List.of());
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, future)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, future);
@@ -297,7 +297,7 @@ class StatsServiceImplTest {
                 .thenReturn(List.of(
                         RoutineCompletion.builder().routine(routine).date(today).build(),
                         RoutineCompletion.builder().routine(routine).date(today.minusDays(1)).build()));
-        when(checklistRepository.findByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
+        when(checklistRepository.findWithDetailsByUser_IdOrderByCreatedAtAsc(USER_ID)).thenReturn(List.of());
         when(eventService.listByMonth(USER_ID, thisMonth)).thenReturn(List.of());
 
         MonthlyStatsResponse response = statsService.monthly(USER_ID, thisMonth);
