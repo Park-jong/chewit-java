@@ -8,7 +8,7 @@
  * - 캐시 이름을 올리면(CACHE_NAME) 활성화 시 'chewit-' 접두의 오래된 캐시를 모두 삭제한다.
  */
 const CACHE_PREFIX = 'chewit-'
-const CACHE_NAME = CACHE_PREFIX + 'shell-v1'
+const CACHE_NAME = CACHE_PREFIX + 'shell-v2'
 const SHELL_URL = '/index.html'
 const PRECACHE_URLS = [SHELL_URL, '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png']
 const STATIC_PREFIXES = ['/assets/', '/icons/']

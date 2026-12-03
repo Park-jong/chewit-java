@@ -92,12 +92,12 @@ describe('service worker 캐시 전략', () => {
     const respondWith = sw.dispatchFetch(`${ORIGIN}/stats`, { mode: 'navigate' })
 
     await expect(respondWith.mock.calls[0][0]).resolves.toBe(fresh)
-    expect(sw.stores.get('chewit-shell-v1')?.get('/index.html')).toBe(fresh)
+    expect(sw.stores.get('chewit-shell-v2')?.get('/index.html')).toBe(fresh)
   })
 
   it('오프라인 네비게이션은 캐시된 index.html로 폴백한다', async () => {
     const shell = response('cached shell')
-    sw.stores.set('chewit-shell-v1', new Map([['/index.html', shell]]))
+    sw.stores.set('chewit-shell-v2', new Map([['/index.html', shell]]))
     sw.fetchMock.mockRejectedValue(new TypeError('offline'))
 
     const respondWith = sw.dispatchFetch(`${ORIGIN}/checklists`, { mode: 'navigate' })
@@ -107,7 +107,7 @@ describe('service worker 캐시 전략', () => {
 
   it('정적 자산은 캐시에 있으면 네트워크를 쓰지 않는다', async () => {
     const cached = response('cached js')
-    sw.stores.set('chewit-shell-v1', new Map([['/assets/app-1.js', cached]]))
+    sw.stores.set('chewit-shell-v2', new Map([['/assets/app-1.js', cached]]))
 
     const respondWith = sw.dispatchFetch(`${ORIGIN}/assets/app-1.js`)
 
@@ -125,7 +125,7 @@ describe('service worker 캐시 전략', () => {
       await sw.dispatchFetch(`${ORIGIN}/assets/${file}`).mock.calls[0][0]
     }
 
-    const store = sw.stores.get('chewit-shell-v1')!
+    const store = sw.stores.get('chewit-shell-v2')!
     expect([...store.keys()]).toEqual(['/assets/a.js'])
   })
 })
@@ -134,18 +134,18 @@ describe('service worker 생명주기', () => {
   it('install은 앱 셸을 미리 캐시하고 skipWaiting한다', async () => {
     await sw.lifecycle('install')
 
-    expect([...sw.stores.get('chewit-shell-v1')!.keys()]).toContain('/index.html')
+    expect([...sw.stores.get('chewit-shell-v2')!.keys()]).toContain('/index.html')
     expect(sw.self.skipWaiting).toHaveBeenCalled()
   })
 
   it('activate는 오래된 chewit- 캐시만 삭제하고 현재 캐시와 남의 캐시는 유지한다', async () => {
     sw.stores.set('chewit-shell-v0', new Map())
-    sw.stores.set('chewit-shell-v1', new Map())
+    sw.stores.set('chewit-shell-v2', new Map())
     sw.stores.set('other-app', new Map())
 
     await sw.lifecycle('activate')
 
-    expect([...sw.stores.keys()].sort()).toEqual(['chewit-shell-v1', 'other-app'])
+    expect([...sw.stores.keys()].sort()).toEqual(['chewit-shell-v2', 'other-app'])
     expect(sw.self.clients.claim).toHaveBeenCalled()
   })
 })

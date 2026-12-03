@@ -47,4 +47,12 @@ describe('PWA 정적 자산', () => {
     expect(html).toMatch(/name="theme-color"[^>]*prefers-color-scheme: dark/)
     expect(existsSync(path.join(publicDir, 'icons/apple-touch-icon.png'))).toBe(true)
   })
+
+  it('파비콘은 chewit 로고 SVG이고 다크 모드 색을 따로 가진다', () => {
+    const html = readFileSync(path.resolve(publicDir, '../index.html'), 'utf8')
+    expect(html).toContain('rel="icon" type="image/svg+xml" href="/favicon.svg"')
+    const favicon = read('favicon.svg')
+    expect(favicon).toContain('<title>chewit</title>')
+    expect(favicon).toContain('prefers-color-scheme:dark')
+  })
 })
